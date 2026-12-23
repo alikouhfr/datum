@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview — Daneshvar Properties · Datum</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/estate.css">
+</head>
+<body>
+
+<div class="shell">
+  <aside class="side">
+    <a class="brand brand--sm" href="../index.html" aria-label="Datum screens">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.7" y="1.7" width="20.6" height="20.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 5.4l5.2 8.6H6.8z" fill="currentColor"/><path d="M4.6 17.4h14.8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+      <span class="brand__word">DATUM</span>
+    </a>
+    <div class="side__ws"><b>Daneshvar Properties</b><span>Tehran · 6 agents</span></div>
+    <nav class="side__nav" aria-label="Workspace">
+      <a href="dash-overview.html" aria-current="page"><span class="ico" data-icon="chart-bar"></span>Overview</a>
+      <a href="dash-inventory.html"><span class="ico" data-icon="building"></span>Inventory <span class="count">12</span></a>
+      <a href="dash-property.html"><span class="ico" data-icon="cube"></span>Model queue <span class="count">2</span></a>
+      <a href="#"><span class="ico" data-icon="message-circle"></span>Inquiries <span class="count">5</span></a>
+      <a href="#"><span class="ico" data-icon="users"></span>Agents</a>
+      <a href="#"><span class="ico" data-icon="settings"></span>Settings</a>
+    </nav>
+    <div class="side__foot">
+      <a href="client-home.html"><span class="ico" data-icon="external-link"></span>Client site</a>
+      <p style="margin:10px 0 0">Mina Ahmadi<br>District 2 office</p>
+    </div>
+  </aside>
+
+  <div class="dash">
+    <header class="dash__top">
+      <span class="crumb" style="font-size:14px">Overview</span>
+      <form class="search-wrap" action="dash-inventory.html" method="get" style="margin-left:auto">
+        <input class="input input--search" name="q" type="text" placeholder="Search inventory" aria-label="Search inventory">
+        <button class="search-clear" type="button" aria-label="Clear search">×</button>
+      </form>
+      <a class="btn btn--sm btn--primary" href="dash-property.html">New listing</a>
+      <span class="avatar" aria-hidden="true">MA</span>
+    </header>
+
+    <main class="dash__body">
+      <div class="dash__head">
+        <div>
+          <h1 class="d2">Overview</h1>
+          <p class="small">Tuesday 23 December 2025 · seed dataset, all figures computed from the 12 listings</p>
+        </div>
+      </div>
+
+      <div class="figures" id="figures"></div>
+
+      <div class="grid" style="margin-top:36px;row-gap:32px">
+        <section class="c7" aria-labelledby="dist-h">
+          <div class="sec-head" style="margin-bottom:16px">
+            <h2 id="dist-h">Inventory by district</h2>
+            <p class="small">12 listings, published and draft</p>
+          </div>
+          <div class="barlist" id="barlist"></div>
+        </section>
+
+        <section class="c5" aria-labelledby="att-h">
+          <div class="sec-head" style="margin-bottom:16px">
+            <h2 id="att-h">Needs attention</h2>
+            <p class="small">Ordered by what blocks a listing</p>
+          </div>
+          <div class="attention" id="attention"></div>
+        </section>
+
+        <section class="c12" aria-labelledby="queue-h">
+          <div class="sec-head" style="margin-bottom:16px">
+            <h2 id="queue-h">Model queue</h2>
+            <p class="small">Uploads in flight, and the one that failed</p>
+          </div>
+          <div class="queue" id="queue"></div>
+        </section>
+      </div>
+
+      <p class="note" style="margin-top:28px">Coverage counts published listings whose model is ready. Views are the 7-day total per listing. Queue progress is seeded and does not advance in the prototype.</p>
+    </main>
+  </div>
+</div>
+
+<script src="../assets/icons.js"></script>
+<script src="../assets/demo.js"></script>
+<script>
+const all = DEMO.listings;
+const published = all.filter((l) => l.status === "published");
+const drafts = all.filter((l) => l.status === "draft");
+const ready = all.filter((l) => l.model.state === "ready");
+const queue = all.filter((l) => l.model.state === "processing" || l.model.state === "failed");
+const publishedReady = published.filter((l) => l.model.state === "ready");
+const coverage = Math.round((publishedReady.length / published.length) * 100);
+const visits = published.reduce((s, l) => s + l.views, 0);
+const visitsWithModel = publishedReady.reduce((s, l) => s + l.views, 0);
+const modelShare = Math.round((visitsWithModel / visits) * 100);
+
+document.getElementById("figures").innerHTML = `
+  <div><span class="label">Live listings</span><b class="data-xl">${published.length}</b><p>${drafts.length} drafts have not been published yet</p></div>
+  <div><span class="label">Views · 7 days</span><b class="data-xl">${fmt.int(visits)}</b><p>${modelShare}% of views land on listings with a model</p></div>
+  <div><span class="label">Model coverage</span><b class="data-xl">${coverage}%</b><p>${publishedReady.length} of ${published.length} published listings have a ready model</p></div>
+  <div><span class="label">Inquiries</span><b class="data-xl">5</b><p>2 opened in the last 24 hours and still unanswered</p></div>`;
+
+/* district counts */
+const byDist = {};
+all.forEach((l) => { byDist[l.districtNo] = (byDist[l.districtNo] || 0) + 1; });
+const maxD = Math.max(...Object.values(byDist));
+document.getElementById("barlist").innerHTML = Object.entries(byDist)
+  .sort((a, b) => a[0] - b[0])
+  .map(([d, n]) => `<div class="barlist__row">
+      <span>District ${String(d).padStart(2, "0")}</span>
+      <span class="barlist__track"><span class="barlist__fill ${n === maxD ? "barlist__fill--accent" : ""}" style="width:${Math.round((n / maxD) * 100)}%;display:block"></span></span>
+      <span class="num">${n}</span>
+    </div>`).join("");
+
+/* needs attention, ordered by blocker */
+const daysAgo = (iso) => Math.round((new Date(DEMO.now) - new Date(iso + "T12:00:00")) / 86400000);
+const items = [];
+queue.forEach((l) => {
+  if (l.model.state === "failed") items.push({ tag: ["tag--danger", "Model failed"], title: l.address, sub: `${l.model.size} source · ${l.model.note}`, ref: l.ref });
+  else items.push({ tag: ["tag--accent", `Model ${l.model.progress}%`], title: l.address, sub: `${l.model.step} · ${l.model.size} upload`, ref: l.ref });
+});
+published.filter((l) => l.model.state === "missing").forEach((l) => items.push({ tag: ["tag--warn", "No model"], title: l.address, sub: `${l.model.note} · ${l.views} views in 7 days`, ref: l.ref }));
+drafts.forEach((l) => items.push({ tag: ["tag--muted", "Draft"], title: l.address, sub: `Last edited ${daysAgo(l.updated)} days ago · ${l.model.state === "missing" ? "no model ordered" : "model ready"}`, ref: l.ref }));
+
+document.getElementById("attention").innerHTML = items.slice(0, 5).map((it) => `
+  <a class="attention__row" href="dash-property.html" style="text-decoration:none;color:inherit">
+    <span class="grow"><b>${it.title}</b><span>${it.sub}</span></span>
+    <span class="tag ${it.tag[0]}">${it.tag[1]}</span>
+    <span class="ico" data-icon="chevron-right" data-size="16" style="color:var(--ink-3)"></span>
+  </a>`).join("");
+
+/* model queue */
+const queueRows = [
+  all.find((l) => l.ref === "D-1046"),
+  all.find((l) => l.ref === "D-1022"),
+  { ref: "D-1031", address: "No. 21, Ordibehesht Alley", model: { state: "missing", note: "Survey booked 27 Dec" } }
+];
+document.getElementById("queue").innerHTML = queueRows.map((l) => {
+  const m = l.model;
+  const state = m.state === "processing" ? `<span class="tag tag--accent">${m.progress}%</span>` : m.state === "failed" ? `<span class="tag tag--danger">Failed</span>` : `<span class="tag tag--muted">Survey booked</span>`;
+  const bar = m.state === "processing" ? `<span class="progress"><i style="width:${m.progress}%"></i></span>` : `<span class="small">${m.note || ""}</span>`;
+  const action = m.state === "failed" ? `<button class="btn btn--sm" type="button">Retry upload</button>` : m.state === "processing" ? `<span class="small">Compressing</span>` : `<span class="small">27 Dec, 10:00</span>`;
+  return `<div class="queue__row">
+      <span><b style="font-weight:520">${l.address}</b><br><span class="small">${l.ref} · ${l.model.file || "no file yet"}</span></span>
+      ${bar}
+      ${state}
+      ${action}
+    </div>`;
+}).join("");
+document.getElementById("queue").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  b.disabled = true;
+  b.textContent = "Queued for retry";
+  const row = b.closest(".queue__row");
+  const tag = row.querySelector(".tag");
+  if (tag) { tag.className = "tag tag--accent"; tag.textContent = "Queued"; }
+});
+hydrateIcons();
+</script>
+</body>
+</html>

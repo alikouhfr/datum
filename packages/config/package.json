@@ -1,0 +1,17 @@
+{
+  "name": "@datum/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./eslint": "./eslint/base.mjs",
+    "./eslint-rules": "./eslint/rules.mjs",
+    "./vitest": "./vitest.base.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "typescript-eslint": "8.77.0"
+  }
+}

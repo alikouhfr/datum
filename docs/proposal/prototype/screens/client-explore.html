@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tehran apartments — Datum</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/estate.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="client-home.html" aria-label="Datum home">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.7" y="1.7" width="20.6" height="20.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 5.4l5.2 8.6H6.8z" fill="currentColor"/><path d="M4.6 17.4h14.8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+      <span class="brand__word">DATUM</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="client-explore.html?deal=Sale">Buy</a>
+      <a href="client-explore.html?deal=Rent">Rent</a>
+      <a href="client-explore.html?deal=Pre-sale">Pre-sale</a>
+      <a href="#map">Map</a>
+    </nav>
+    <div class="nav__right">
+      <span class="nav__lang"><span aria-current="true">EN</span><a href="#" lang="fa" dir="rtl">فا</a></span>
+      <a class="nav__link" href="#">Saved (2)</a>
+      <a class="btn btn--sm" href="dash-inventory.html">Agency sign in</a>
+      <button class="btn btn--sm menu-btn" data-menu-toggle aria-expanded="false">Menu</button>
+    </div>
+  </div>
+  <div class="nav__panel">
+    <a href="client-explore.html?deal=Sale">Buy</a>
+    <a href="client-explore.html?deal=Rent">Rent</a>
+    <a href="client-explore.html?deal=Pre-sale">Pre-sale</a>
+    <a href="dash-inventory.html">Agency sign in</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="result-head" style="padding-top:24px">
+    <h1>Tehran apartments <span id="count">—</span></h1>
+    <label class="row" style="gap:8px">
+      <span class="label">Sort</span>
+      <select class="select" id="sort" style="height:34px;width:auto">
+        <option value="new">Newest first</option>
+        <option value="ppsqm">Price per m², low to high</option>
+        <option value="area">Largest first</option>
+        <option value="model">With a model first</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="filters">
+    <div class="seg" role="group" aria-label="Deal type" id="dealSeg">
+      <button type="button" data-deal="All" aria-pressed="true">All</button>
+      <button type="button" data-deal="Sale" aria-pressed="false">Buy</button>
+      <button type="button" data-deal="Rent" aria-pressed="false">Rent</button>
+      <button type="button" data-deal="Pre-sale" aria-pressed="false">Pre-sale</button>
+    </div>
+    <select class="select" id="district" aria-label="District" style="height:36px;min-width:156px;width:auto"></select>
+    <label class="check"><input type="checkbox" id="hasModel"> Has 3D model</label>
+    <div class="grow search-wrap" style="margin-left:auto">
+      <input class="input input--search" id="q" type="text" placeholder="Address, district or ref" aria-label="Filter by address, district or reference">
+      <button class="search-clear" type="button" aria-label="Clear search">×</button>
+    </div>
+  </div>
+
+  <div class="explore">
+    <section class="explore__list" aria-label="Results">
+      <div class="ledger__head" aria-hidden="true">
+        <span></span><span>Address</span><span>Area</span><span>Price</span><span>3D</span>
+      </div>
+      <div class="ledger" id="rows"></div>
+      <div class="empty" id="empty" hidden>
+        <p class="d3">No listings match those filters</p>
+        <p class="body">Nothing in the current set fits all of them. The saved search would tell you when one lands.</p>
+        <p style="margin-top:12px"><button class="btn btn--sm" id="clearAll" type="button">Clear filters</button></p>
+      </div>
+      <p class="note" style="margin-top:16px">Amounts in Toman. M = million, B = billion. 3D means the model is ready, 3D… is processing and 3D! failed. Seed dataset of 10 published listings, 23 Dec 2025. Rows open the featured listing.</p>
+    </section>
+
+    <aside class="explore__map" id="map">
+      <div class="map">
+        <div class="map__canvas" id="exploreMap" role="region" aria-label="Map of listings"></div>
+        <div class="map__tl" id="mapLabel">TEHRAN · 10 LISTINGS</div>
+        <div class="map__zoom">
+          <button type="button" id="mapIn" aria-label="Zoom in">+</button>
+          <button type="button" id="mapOut" aria-label="Zoom out">−</button>
+        </div>
+        <div class="map__label" id="mapFoot">6 of 10 with a 3D model</div>
+        <div class="map__attr">© OpenStreetMap contributors · CARTO</div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div>
+        <a class="brand brand--sm" href="client-home.html">
+          <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.7" y="1.7" width="20.6" height="20.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 5.4l5.2 8.6H6.8z" fill="currentColor"/><path d="M4.6 17.4h14.8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+          <span class="brand__word">DATUM</span>
+        </a>
+        <p class="small" style="margin-top:12px;max-width:32ch">Listings measured in Tehran. Prototype for review, December 2025.</p>
+      </div>
+      <div><h5>Explore</h5><a href="client-explore.html?deal=Sale">Buy</a><a href="client-explore.html?deal=Rent">Rent</a><a href="client-explore.html?deal=Pre-sale">Pre-sale</a></div>
+      <div><h5>Agencies</h5><a href="dash-overview.html">Office dashboard</a><a href="dash-inventory.html">Inventory</a><a href="dash-property.html">Model workflow</a></div>
+      <div><h5>System</h5><a href="design-system.html">Design system</a><a href="../index.html">All screens</a></div>
+    </div>
+    <div class="foot__base">
+      <span>Seed data. Amounts in Toman: M = million, B = billion.</span>
+      <span>Basemap © OpenStreetMap contributors · CARTO</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/icons.js"></script>
+<script src="../assets/demo.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script src="../assets/map.js"></script>
+<script>
+const D = DEMO.listings.filter((l) => l.status === "published");
+const state = { deal: "All", district: "All", model: false, q: "", sort: "new", selected: null };
+
+const els = {
+  rows: document.getElementById("rows"), count: document.getElementById("count"), empty: document.getElementById("empty"),
+  district: document.getElementById("district"), q: document.getElementById("q"), wrap: document.querySelector(".search-wrap"),
+  mapLabel: document.getElementById("mapLabel"), mapFoot: document.getElementById("mapFoot")
+};
+
+/* district options */
+const districts = [...new Map(D.map((l) => [l.district, l.districtNo])).entries()].sort((a, b) => a[1] - b[1]);
+els.district.innerHTML = '<option value="All">All districts</option>' + districts.map(([n]) => `<option value="${n}">${n}</option>`).join("");
+
+const passes = (l) => (state.deal === "All" || l.deal === state.deal)
+  && (state.district === "All" || l.district === state.district)
+  && (!state.model || l.model.state === "ready")
+  && (!state.q || (l.address + " " + l.district + " " + l.ref).toLowerCase().includes(state.q.toLowerCase()));
+
+const sorters = {
+  new: (a, b) => b.updated.localeCompare(a.updated),
+  ppsqm: (a, b) => (a.ppsqm || Infinity) - (b.ppsqm || Infinity),
+  area: (a, b) => b.area - a.area,
+  model: (a, b) => (b.model.state === "ready") - (a.model.state === "ready") || b.updated.localeCompare(a.updated)
+};
+
+let mapApi = null;
+
+const render = (refit = true) => {
+  const list = D.filter(passes).sort(sorters[state.sort]);
+  els.rows.innerHTML = list.map((l, i) => listRow(l, i, state.selected === l.ref)).join("");
+  els.empty.hidden = list.length > 0;
+  const ready = D.filter((l) => l.model.state === "ready").length;
+  els.count.textContent = list.length === D.length ? `· ${D.length} listings` : `· ${list.length} of ${D.length} listings`;
+  els.mapLabel.textContent = "TEHRAN · 35.74°N 51.40°E";
+  els.mapFoot.textContent = `${list.filter((l) => l.model.state === "ready").length} of ${list.length} with a 3D model`;
+
+  if (mapApi) mapApi.setPins(list);
+  els.rows.querySelectorAll(".ledger__row").forEach((row) => {
+    const hover = () => { if (mapApi) mapApi.setSelected(row.dataset.ref); };
+    row.addEventListener("mouseenter", hover);
+    row.addEventListener("focus", hover);
+    row.addEventListener("mouseleave", () => { if (mapApi) mapApi.setSelected(state.selected); });
+  });
+};
+
+/* filters */
+document.getElementById("dealSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-deal]");
+  if (!b) return;
+  state.deal = b.dataset.deal;
+  document.querySelectorAll("#dealSeg [data-deal]").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  state.selected = null;
+  render();
+});
+els.district.addEventListener("change", () => { state.district = els.district.value; state.selected = null; render(); });
+document.getElementById("hasModel").addEventListener("change", (e) => { state.model = e.target.checked; state.selected = null; render(); });
+document.getElementById("sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
+els.q.addEventListener("input", () => {
+  state.q = els.q.value.trim();
+  els.wrap.toggleAttribute("data-filled", state.q.length > 0);
+  state.selected = null;
+  render();
+});
+document.getElementById("clearAll").addEventListener("click", () => {
+  state.deal = "All"; state.district = "All"; state.model = false; state.q = ""; state.selected = null;
+  document.querySelectorAll("#dealSeg [data-deal]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.deal === "All" ? "true" : "false"));
+  els.district.value = "All"; document.getElementById("hasModel").checked = false; els.q.value = ""; els.wrap.removeAttribute("data-filled");
+  render();
+});
+
+/* map */
+mapApi = datumMap({
+  container: document.getElementById("exploreMap"),
+  pins: D, center: [35.74, 51.40], zoom: 11,
+  onSelect: (ref) => {
+    state.selected = state.selected === ref ? null : ref;
+    els.rows.querySelectorAll(".ledger__row").forEach((r) => r.setAttribute("aria-selected", r.dataset.ref === state.selected ? "true" : "false"));
+    if (mapApi) mapApi.setSelected(state.selected);
+  }
+});
+if (mapApi) {
+  mapApi.onClear = () => { state.selected = null; mapApi.setSelected(null); els.rows.querySelectorAll(".ledger__row").forEach((r) => r.setAttribute("aria-selected", "false")); };
+  document.getElementById("mapIn").addEventListener("click", () => mapApi.zoomIn());
+  document.getElementById("mapOut").addEventListener("click", () => mapApi.zoomOut());
+}
+
+/* deep links: ?deal=Rent, ?district=Gisha, ?model=1 */
+const params = new URLSearchParams(location.search);
+const qDeal = params.get("deal");
+if (qDeal && ["Sale", "Rent", "Pre-sale"].includes(qDeal)) {
+  state.deal = qDeal;
+  document.querySelectorAll("#dealSeg [data-deal]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.deal === qDeal ? "true" : "false"));
+}
+const qDistrict = params.get("district");
+if (qDistrict && districts.some(([n]) => n === qDistrict)) { state.district = qDistrict; els.district.value = qDistrict; }
+if (params.get("model") === "1") { state.model = true; document.getElementById("hasModel").checked = true; }
+
+render();
+</script>
+</body>
+</html>

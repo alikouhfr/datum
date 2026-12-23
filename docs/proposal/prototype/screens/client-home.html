@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datum — Tehran apartments, measured and modelled</title>
+<meta name="description" content="Tehran apartment listings with measured floor area, price per square metre, a pin at the entrance and a 3D model you can cut by floor.">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/estate.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.188.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.188.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="client-home.html" aria-label="Datum home">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.7" y="1.7" width="20.6" height="20.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 5.4l5.2 8.6H6.8z" fill="currentColor"/><path d="M4.6 17.4h14.8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+      <span class="brand__word">DATUM</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="client-explore.html?deal=Sale">Buy</a>
+      <a href="client-explore.html?deal=Rent">Rent</a>
+      <a href="client-explore.html?deal=Pre-sale">Pre-sale</a>
+      <a href="client-explore.html#map">Map</a>
+    </nav>
+    <div class="nav__right">
+      <span class="nav__lang"><span aria-current="true">EN</span><a href="#" lang="fa" dir="rtl">فا</a></span>
+      <a class="nav__link" href="#">Saved (2)</a>
+      <a class="btn btn--sm" href="dash-inventory.html">Agency sign in</a>
+      <button class="btn btn--sm menu-btn" data-menu-toggle aria-expanded="false">Menu</button>
+    </div>
+  </div>
+  <div class="nav__panel">
+    <a href="client-explore.html?deal=Sale">Buy</a>
+    <a href="client-explore.html?deal=Rent">Rent</a>
+    <a href="client-explore.html?deal=Pre-sale">Pre-sale</a>
+    <a href="dash-inventory.html">Agency sign in</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div class="hero__grid">
+      <div class="hero__copy">
+        <h1 class="d1">Search by area, price per m², and <span class="thin">the building itself.</span></h1>
+        <p class="lead">Every listing carries a measured floor plan, a pin at the entrance and, where the agency captured one, a 3D model you can rotate and cut by floor.</p>
+
+        <form class="searchbar" action="client-explore.html" method="get" aria-label="Search apartments">
+          <label>
+            <span>City</span>
+            <select name="city"><option value="Tehran">Tehran</option></select>
+          </label>
+          <label>
+            <span>Deal</span>
+            <select name="deal">
+              <option value="Sale">Buy</option>
+              <option value="Rent">Rent</option>
+              <option value="Pre-sale">Pre-sale</option>
+            </select>
+          </label>
+          <label>
+            <span>District</span>
+            <select name="district" id="heroDistrict"><option value="All">Any district</option></select>
+          </label>
+          <button class="btn btn--primary" type="submit">Search</button>
+        </form>
+
+        <div class="quicklinks" id="quick"></div>
+      </div>
+
+      <article class="feature">
+        <div class="feature__stage stage">
+          <canvas id="miniStage" aria-hidden="true"></canvas>
+          <div class="stage__hud stage__hud--tl">
+            <span class="chip"><i class="chip__dot"></i><b>D-1042</b><span>sarvgharbi-v3.glb</span></span>
+          </div>
+          <div class="stage__hud stage__hud--br">
+            <span class="chip"><span>Section cut</span><b>Level 05</b></span>
+          </div>
+        </div>
+        <div class="feature__meta">
+          <div>
+            <p class="feature__title">No. 12, Sarv-e Gharbi Alley</p>
+            <p>Saadat Abad, D2 · floor 3 of 6 · built 2019</p>
+            <p class="data" style="margin-top:8px;color:var(--ink)">185 m² · 17.8 B Toman · 96.2 M / m²</p>
+          </div>
+          <a class="btn btn--sm" href="client-property.html">Open the model</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="latest-h">
+    <div class="sec-head">
+      <h2 id="latest-h">Latest listings</h2>
+      <a class="arrow" href="client-explore.html">All 10 listings</a>
+    </div>
+    <div class="ledger__head" aria-hidden="true">
+      <span></span><span>Address</span><span>Area</span><span>Price</span><span>3D</span>
+    </div>
+    <div class="ledger" id="latest"></div>
+    <p class="note" style="margin-top:16px">Amounts in Toman. M = million, B = billion. Seed dataset, 23 Dec 2025. Every row opens the featured listing in this prototype.</p>
+  </section>
+
+  <section class="wrap section" aria-labelledby="record-h">
+    <div class="pair">
+      <div class="pair__note">
+        <h2 class="d2" id="record-h">The listing is a record, not a brochure.</h2>
+        <p class="body" style="margin-top:16px">Photos still matter. They are just not the only thing you can check before a visit.</p>
+      </div>
+      <dl class="record">
+        <div>
+          <dt>Model</dt>
+          <dd>The agency uploads a GLB. The platform checks the triangle budget, texture size, level names and origin, then publishes the viewer, three stills and a floor plan fallback for devices without WebGL.</dd>
+        </div>
+        <div>
+          <dt>Measurements</dt>
+          <dd>Area, floor, build year, parking and price per m² use the same fields on every listing. You can sort and filter on them; the prose cannot hide them.</dd>
+        </div>
+        <div>
+          <dt>Pin</dt>
+          <dd>The map pin sits at the building entrance. Coordinates come from the agency, and the nearest metro station is measured on foot, not drawn as a straight line.</dd>
+        </div>
+        <div>
+          <dt>What we do not do</dt>
+          <dd>No estimated valuations, no score for the neighbourhood, no lead sold to five agencies. Inquiries go to the one office that listed the property.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div>
+        <a class="brand brand--sm" href="client-home.html">
+          <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.7" y="1.7" width="20.6" height="20.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 5.4l5.2 8.6H6.8z" fill="currentColor"/><path d="M4.6 17.4h14.8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+          <span class="brand__word">DATUM</span>
+        </a>
+        <p class="small" style="margin-top:12px;max-width:32ch">Listings measured in Tehran. Prototype for review, December 2025.</p>
+      </div>
+      <div><h5>Explore</h5><a href="client-explore.html?deal=Sale">Buy</a><a href="client-explore.html?deal=Rent">Rent</a><a href="client-explore.html?deal=Pre-sale">Pre-sale</a></div>
+      <div><h5>Agencies</h5><a href="dash-overview.html">Office dashboard</a><a href="dash-inventory.html">Inventory</a><a href="dash-property.html">Model workflow</a></div>
+      <div><h5>System</h5><a href="design-system.html">Design system</a><a href="../index.html">All screens</a></div>
+    </div>
+    <div class="foot__base">
+      <span>Seed data. Amounts in Toman: M = million, B = billion.</span>
+      <span>Basemap © OpenStreetMap contributors · CARTO</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/icons.js"></script>
+<script src="../assets/demo.js"></script>
+<script type="module">
+import { createStage } from "../assets/model.js";
+
+const published = DEMO.listings.filter((l) => l.status === "published");
+
+/* districts in the search form + quick links */
+const counts = {};
+published.forEach((l) => { counts[l.district] = (counts[l.district] || 0) + 1; });
+const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+document.getElementById("heroDistrict").insertAdjacentHTML("beforeend",
+  sorted.map(([d]) => `<option value="${d}">${d}</option>`).join(""));
+document.getElementById("quick").innerHTML = sorted.slice(0, 3)
+  .map(([d, n]) => `<a href="client-explore.html?district=${encodeURIComponent(d)}">${d}<span>· ${n}</span></a>`).join("")
+  + `<a href="client-explore.html?model=1">Has a 3D model<span>· ${published.filter((l) => l.model.state === "ready").length}</span></a>`;
+
+/* latest six */
+const latest = [...published].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 6);
+document.getElementById("latest").innerHTML = latest.map((l, i) => listRow(l, i)).join("");
+
+/* miniature stage */
+const mini = createStage(document.getElementById("miniStage"), {
+  mini: true, interactive: false, autoRotate: true, cut: 5, preset: "exterior", shadows: false
+});
+</script>
+</body>
+</html>

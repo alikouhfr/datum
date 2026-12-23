@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datum — proposal screens</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/estate.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav__in">
+    <span class="brand" aria-label="Datum">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.7" y="1.7" width="20.6" height="20.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 5.4l5.2 8.6H6.8z" fill="currentColor"/><path d="M4.6 17.4h14.8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+      <span class="brand__word">DATUM</span>
+    </span>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="screens/client-home.html">Client app</a>
+      <a href="screens/dash-overview.html">Dashboard</a>
+      <a href="screens/client-property.html">3D page</a>
+      <a href="screens/design-system.html">Design system</a>
+    </nav>
+    <div class="nav__right">
+      <a class="nav__link" href="../00-proposal.md">Proposal (md)</a>
+      <a class="nav__link" href="../01-schema.prisma">Schema</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="board-intro">
+    <div>
+      <h1 class="d1">Datum, a proposal in screens.</h1>
+      <p class="lead" style="margin-top:16px">A real-estate platform that starts in Tehran and is built as a multi-country, multi-agency marketplace: a client app around measured listings and 3D models, and a dashboard where each agency manages its inventory.</p>
+    </div>
+    <div>
+      <p class="body">This board holds six app screens plus the system sheet and the written proposal. Everything in them is one system: cool paper, ink rules, Archivo for language, Azeret Mono for numbers, and a dark stage for the model. Seed data is fixed to 23 Dec 2025 so the numbers add up across screens.</p>
+      <p class="body" style="margin-top:12px">Read the written proposal beside it for the stack, the Prisma schema, the Java seam and the questions that still need your answer.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="screens-h">
+    <div class="sec-head" style="margin-bottom:0">
+      <h2 id="screens-h">Screens</h2>
+      <p class="small">Client app · agency dashboard · system sheet</p>
+    </div>
+    <div class="board-grid">
+      <a class="board-card" href="screens/client-home.html">
+        <span class="board-card__no">01 · Client app</span>
+        <span class="board-card__t">Home</span>
+        <p>Search by city, deal and district, a featured model plate that rotates, and the six latest listings as a ledger.</p>
+        <span class="board-card__meta"><span class="tag tag--muted">Explore</span><span class="tag tag--accent">3D preview</span></span>
+      </a>
+      <a class="board-card" href="screens/client-explore.html">
+        <span class="board-card__no">02 · Client app</span>
+        <span class="board-card__t">Search results</span>
+        <p>Ten published listings beside a live map. Filter by deal, district, model availability or free text; rows and pins stay in sync.</p>
+        <span class="board-card__meta"><span class="tag tag--muted">Explore</span><span class="tag tag--muted">Map</span></span>
+      </a>
+      <a class="board-card" href="screens/client-property.html">
+        <span class="board-card__no">03 · Client app</span>
+        <span class="board-card__t">Property and model</span>
+        <p>The flagship page: 3D model cut by level, plan preset, entrance pin with metro, renders from the model, and its record.</p>
+        <span class="board-card__meta"><span class="tag tag--accent">3D · section cut</span><span class="tag tag--muted">Map</span></span>
+      </a>
+      <a class="board-card" href="screens/dash-overview.html">
+        <span class="board-card__no">04 · Dashboard</span>
+        <span class="board-card__t">Overview</span>
+        <p>Four figures computed from the seed set, inventory by district, a needs-attention list, and the model queue.</p>
+        <span class="board-card__meta"><span class="tag tag--muted">Monitor</span></span>
+      </a>
+      <a class="board-card" href="screens/dash-inventory.html">
+        <span class="board-card__no">05 · Dashboard</span>
+        <span class="board-card__t">Inventory</span>
+        <p>Twelve listings in a dense table with working status chips, district, deal and search filters. Model state sits in its own column.</p>
+        <span class="board-card__meta"><span class="tag tag--muted">Operate</span><span class="tag tag--muted">Filters live</span></span>
+      </a>
+      <a class="board-card" href="screens/dash-property.html">
+        <span class="board-card__no">06 · Dashboard</span>
+        <span class="board-card__t">Listing editor · 3D model</span>
+        <p>Upload checks, a live preview, the level mapping read from GLB nodes, and the publish settings that decide the fallback.</p>
+        <span class="board-card__meta"><span class="tag tag--muted">Configure</span><span class="tag tag--accent">3D preview</span></span>
+      </a>
+      <a class="board-card" href="screens/design-system.html">
+        <span class="board-card__no">07 · System</span>
+        <span class="board-card__t">Design system</span>
+        <p>Tokens with measured contrast, type scale, radii, components, icon set, stage and map rules, RTL specimen, motion.</p>
+        <span class="board-card__meta"><span class="tag tag--muted">Sheet 00</span></span>
+      </a>
+      <a class="board-card" href="../00-proposal.md">
+        <span class="board-card__no">08 · Document</span>
+        <span class="board-card__t">Proposal and schema</span>
+        <p>Brand, features, stack, folder structure, Prisma draft, the Java handoff seam, roadmap, risks and the open decisions.</p>
+        <span class="board-card__meta"><span class="tag tag--muted">Markdown</span><span class="tag tag--muted">Prisma</span></span>
+      </a>
+      <a class="board-card" href="../QA.md">
+        <span class="board-card__no">09 · Record</span>
+        <span class="board-card__t">Review notes</span>
+        <p>What was verified before handover: 49 interaction checks, five viewport widths probed for overflow, contrast measured, PNG captures at 1440 and 390.</p>
+        <span class="board-card__meta"><span class="tag tag--muted">QA</span><span class="tag tag--muted">Exports</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="ds-sec" aria-labelledby="open-h">
+    <div class="sec-head"><h2 id="open-h">How to open and what is real</h2><p class="small">Prototype notes</p></div>
+    <div class="grid" style="row-gap:24px">
+      <div class="c5">
+        <h3 class="h4" style="margin:0 0 8px">Run it locally</h3>
+        <p class="mono" style="margin:0 0 10px;line-height:1.7">cd proposal/prototype<br>python3 -m http.server 4173<br>open http://localhost:4173/</p>
+        <p class="small">Serve over HTTP: ES modules, the import map and the basemap need it. Three.js 0.188 and MapLibre 5.24.2 load from unpkg, tiles from CARTO Positron, so the first load needs a network connection.</p>
+      </div>
+      <div class="c7">
+        <h3 class="h4" style="margin:0 0 8px">What is live, what is seeded</h3>
+        <div class="spec-row" style="padding:9px 0"><span class="label">Live</span><span>Filters and search, map rows and pins, explore sort, model orbit, camera presets, section cut by level, model stills, stage buttons, mobile menu, list editor toggles, design-system controls.</span></div>
+        <div class="spec-row" style="padding:9px 0"><span class="label">Seeded</span><span>Twelve listings, prices, views, inquiry count, upload queue, dates. Every figure on the dashboard is computed from that set in the page.</span></div>
+        <div class="spec-row" style="padding:9px 0"><span class="label">Stood in for</span><span>The building is procedural massing, not a GLB. Production loads a Draco + KTX2 file per listing; the viewer API (cut, presets, readout, compass) stays the same.</span></div>
+        <div class="spec-row" style="padding:9px 0"><span class="label">Version note</span><span>The prototype loads MapLibre 5.24.2 UMD (no bundler). The app targets MapLibre 6 with named imports and an explicit worker URL.</span></div>
+        <div class="spec-row" style="padding:9px 0"><span class="label">After the answers</span><span>The screens predate the 23 Dec decisions: they show one market (Iran) and one agency, with no exchange listing yet. The market picker, agency attribution and exchange price line land in M1 and M3; the design-system sheet already carries specimens for all three.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-sec" aria-labelledby="next-h">
+    <div class="sec-head"><h2 id="next-h">Decision record</h2><p class="small">What this proposal already commits to</p></div>
+    <div class="spec-row"><span class="label">Brand</span><span>Datum. The surveyor’s reference surface: one fixed point every listing is measured against.</span></div>
+    <div class="spec-row"><span class="label">Direction</span><span>The measured plate. Cool paper ground, ink rules, one signal accent, a dark stage reserved for the model.</span></div>
+    <div class="spec-row"><span class="label">Audience</span><span>Buyers and tenants in the active markets, and the agencies that list for them. Iran is the first market; a country row drives currency, locale, text direction, deal types and map provider.</span></div>
+    <div class="spec-row"><span class="label">Marketplace</span><span>Many agencies from day one. Listings keep an agency id, results and property pages name the listing agency, and inquiries route to that agency only.</span></div>
+    <div class="spec-row"><span class="label">Stack</span><span>Next.js 16 · React 19 · Tailwind 4 · Prisma 7 · Postgres · three.js with R3F · MapLibre · Auth.js 5.</span></div>
+    <div class="spec-row"><span class="label">Backend seam</span><span>Repository ports and zod contracts. Prisma first; the same service layer can call a Java API later without touching a component.</span></div>
+    <div class="spec-row"><span class="label">Decided 23 Dec</span><span>Multi-country with Iran first · sale, rent (رهن کامل), pre-sale and exchange · agent-entered metro · keyless map with manual pins · agency-uploaded models · exact pin with an approximate option · anonymous browsing with OTP accounts · Vercel for now · multi-agency marketplace. Record in section 14 of the proposal.</span></div>
+    <div class="spec-row"><span class="label">Still open</span><span>Q10 brand line was left blank; Datum holds as the working name and Benchmark stays the fallback.</span></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__base" style="border-top:0">
+      <span>Datum prototype · December 2025 · seed data</span>
+      <span><a class="link" href="../00-proposal.md">Proposal</a> · <a class="link" href="../02-phases.md">Phases</a> · <a class="link" href="../01-schema.prisma">Schema draft</a> · <a class="link" href="../exports/">PNG exports</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/icons.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+</html>

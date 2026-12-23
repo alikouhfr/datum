@@ -1,0 +1,34 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+.turbo/
+dist/
+out/
+build/
+*.tsbuildinfo
+
+# env — only the example is tracked
+.env
+.env.*
+!.env.example
+
+# generated prisma client (build owns this step from Phase 2 on)
+src/generated/
+**/src/generated/
+
+# local file storage
+.storage/
+
+# tests
+coverage/
+playwright-report/
+test-results/
+
+# misc
+.DS_Store
+.idea/
+.vercel/
+*.log
+next-env.d.ts

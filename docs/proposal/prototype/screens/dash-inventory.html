@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory — Daneshvar Properties · Datum</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/estate.css">
+</head>
+<body>
+
+<div class="shell">
+  <aside class="side">
+    <a class="brand brand--sm" href="../index.html" aria-label="Datum screens">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.7" y="1.7" width="20.6" height="20.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 5.4l5.2 8.6H6.8z" fill="currentColor"/><path d="M4.6 17.4h14.8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+      <span class="brand__word">DATUM</span>
+    </a>
+    <div class="side__ws"><b>Daneshvar Properties</b><span>Tehran · 6 agents</span></div>
+    <nav class="side__nav" aria-label="Workspace">
+      <a href="dash-overview.html"><span class="ico" data-icon="chart-bar"></span>Overview</a>
+      <a href="dash-inventory.html" aria-current="page"><span class="ico" data-icon="building"></span>Inventory <span class="count">12</span></a>
+      <a href="dash-property.html"><span class="ico" data-icon="cube"></span>Model queue <span class="count">2</span></a>
+      <a href="#"><span class="ico" data-icon="message-circle"></span>Inquiries <span class="count">5</span></a>
+      <a href="#"><span class="ico" data-icon="users"></span>Agents</a>
+      <a href="#"><span class="ico" data-icon="settings"></span>Settings</a>
+    </nav>
+    <div class="side__foot">
+      <a href="client-home.html"><span class="ico" data-icon="external-link"></span>Client site</a>
+      <p style="margin:10px 0 0">Mina Ahmadi<br>District 2 office</p>
+    </div>
+  </aside>
+
+  <div class="dash">
+    <header class="dash__top">
+      <span class="crumb" style="font-size:14px">Inventory</span>
+      <span class="grow"></span>
+      <a class="btn btn--sm btn--primary" href="dash-property.html">New listing</a>
+      <span class="avatar" aria-hidden="true">MA</span>
+    </header>
+
+    <main class="dash__body">
+      <div class="dash__head">
+        <div>
+          <h1 class="d2">Inventory</h1>
+          <p class="small">12 seeded listings at Daneshvar Properties · amounts in Toman · 23 Dec 2025</p>
+        </div>
+      </div>
+
+      <div class="figures" id="summary"></div>
+
+      <div class="row" style="margin-top:28px;gap:12px">
+        <div class="chips" id="statusChips" role="group" aria-label="Status filter"></div>
+        <select class="select" id="district" aria-label="District" style="height:32px;width:auto;min-width:150px"></select>
+        <select class="select" id="deal" aria-label="Deal type" style="height:32px;width:auto">
+          <option value="All">All deals</option><option value="Sale">Sale</option><option value="Rent">Rent</option><option value="Pre-sale">Pre-sale</option>
+        </select>
+        <div class="grow search-wrap" style="max-width:280px;margin-left:auto">
+          <input class="input input--search" id="q" type="text" placeholder="Address, district or ref" aria-label="Filter inventory" style="height:32px;font-size:13px">
+          <button class="search-clear" type="button" aria-label="Clear search">×</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px;gap:10px"><p class="small" id="resultLine" aria-live="polite" style="margin:0"></p><button class="btn btn--quiet btn--sm" type="button" id="clearFilters" hidden>Clear filters</button></div>
+
+      <div class="tbl__wrap" style="margin-top:4px">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:26%">Property</th>
+              <th>Status</th>
+              <th>Deal</th>
+              <th class="r">Area</th>
+              <th class="r">Price</th>
+              <th>Model</th>
+              <th class="r">Views · 7d</th>
+              <th>Updated</th>
+              <th><span class="sr-only">Open</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:16px">Views are per listing over seven days. Updated dates are fixed to 23 Dec 2025. Model state comes from the upload pipeline.</p>
+    </main>
+  </div>
+</div>
+
+<script src="../assets/icons.js"></script>
+<script src="../assets/demo.js"></script>
+<script>
+const all = DEMO.listings;
+const state = { status: "All", district: "All", deal: "All", q: "" };
+
+const matchesStatus = (l) => state.status === "All"
+  || (state.status === "Published" && l.status === "published")
+  || (state.status === "Drafts" && l.status === "draft")
+  || (state.status === "Model queue" && ["processing", "failed"].includes(l.model.state));
+
+const passes = (l) => matchesStatus(l)
+  && (state.district === "All" || l.district === state.district)
+  && (state.deal === "All" || l.deal === state.deal)
+  && (!state.q || (l.address + " " + l.district + " " + l.ref).toLowerCase().includes(state.q.toLowerCase()));
+
+/* summary */
+const published = all.filter((l) => l.status === "published");
+const drafts = all.filter((l) => l.status === "draft");
+const ready = all.filter((l) => l.model.state === "ready");
+const queue = all.filter((l) => ["processing", "failed"].includes(l.model.state));
+document.getElementById("summary").innerHTML = `
+  <div><span class="label">Published</span><b class="data-xl">${published.length}</b><p>visible on the client site</p></div>
+  <div><span class="label">Drafts</span><b class="data-xl">${drafts.length}</b><p>not visible to buyers</p></div>
+  <div><span class="label">Models ready</span><b class="data-xl">${ready.length}</b><p>${ready.filter((l) => l.status === "published").length} published, ${ready.filter((l) => l.status === "draft").length} in draft</p></div>
+  <div><span class="label">Model queue</span><b class="data-xl">${queue.length}</b><p>1 processing, 1 failed</p></div>`;
+
+/* filters */
+const statusDefs = [
+  ["All", () => true], ["Published", (l) => l.status === "published"], ["Drafts", (l) => l.status === "draft"],
+  ["Model queue", (l) => ["processing", "failed"].includes(l.model.state)]
+];
+document.getElementById("statusChips").innerHTML = statusDefs.map(([n]) =>
+  `<button class="chip-f" type="button" data-status="${n}" aria-pressed="${n === "All"}">${n}<b>${all.filter(n === "All" ? () => true : (l) => (n === "Published" ? l.status === "published" : n === "Drafts" ? l.status === "draft" : ["processing", "failed"].includes(l.model.state))).length}</b></button>`).join("");
+
+const districts = [...new Set(all.map((l) => l.district))].sort();
+document.getElementById("district").innerHTML = '<option value="All">All districts</option>' + districts.map((d) => `<option value="${d}">${d}</option>`).join("");
+
+const modelCell = (l) => {
+  const m = l.model;
+  if (m.state === "ready") return `<span class="tag tag--ok">Ready</span> <span class="num small">${m.size}</span>`;
+  if (m.state === "processing") return `<span class="tag tag--accent">${m.progress}%</span><div class="small">${m.step}</div>`;
+  if (m.state === "failed") return `<span class="tag tag--danger">Failed</span><div class="small">${m.size} source, over budget</div>`;
+  return `<span class="tag tag--muted">None</span><div class="small">${m.note || "not ordered"}</div>`;
+};
+
+const render = () => {
+  const list = all.filter(passes).sort((a, b) => b.updated.localeCompare(a.updated));
+  document.getElementById("rows").innerHTML = list.map((l) => {
+    const p = fmt.priceLine(l);
+    const st = fmt.statusTag(l.status);
+    return `<tr>
+      <td>
+        <a class="link--quiet" href="dash-property.html" style="font-weight:520">${l.address}</a>
+        <div class="small" style="margin-top:3px">${l.ref} · ${l.district}, D${l.districtNo}</div>
+      </td>
+      <td><span class="tag ${st[0]}">${st[1]}</span></td>
+      <td>${l.deal}</td>
+      <td class="r num">${l.area} m²</td>
+      <td class="r num">${p.main}</td>
+      <td>${modelCell(l)}</td>
+      <td class="r num">${l.views || "—"}</td>
+      <td class="num">${fmt.date(l.updated)}</td>
+      <td><a href="dash-property.html" aria-label="Open ${l.address}" style="color:var(--ink-3);display:inline-flex"><span class="ico" data-icon="chevron-right"></span></a></td>
+    </tr>`;
+  }).join("");
+  document.getElementById("resultLine").textContent = `Showing ${list.length} of ${all.length} listings`;
+  document.getElementById("clearFilters").hidden = !(state.status !== "All" || state.district !== "All" || state.deal !== "All" || state.q);
+  hydrateIcons();
+};
+
+document.getElementById("statusChips").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-status]");
+  if (!b) return;
+  state.status = b.dataset.status;
+  document.querySelectorAll("#statusChips [data-status]").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  render();
+});
+document.getElementById("district").addEventListener("change", (e) => { state.district = e.target.value; render(); });
+document.getElementById("deal").addEventListener("change", (e) => { state.deal = e.target.value; render(); });
+document.getElementById("q").addEventListener("input", (e) => {
+  state.q = e.target.value.trim();
+  e.target.closest(".search-wrap").toggleAttribute("data-filled", state.q.length > 0);
+  render();
+});
+
+document.getElementById("clearFilters").addEventListener("click", () => {
+  Object.assign(state, { status: "All", district: "All", deal: "All", q: "" });
+  document.querySelectorAll("#statusChips [data-status]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.status === "All" ? "true" : "false"));
+  document.getElementById("district").value = "All";
+  document.getElementById("deal").value = "All";
+  document.getElementById("q").value = "";
+  document.querySelector("#q").closest(".search-wrap").removeAttribute("data-filled");
+  render();
+});
+
+/* deep links: ?q= and ?status= */
+const params = new URLSearchParams(location.search);
+const q = params.get("q");
+if (q) { state.q = q; document.getElementById("q").value = q; document.querySelector("#q").closest(".search-wrap").setAttribute("data-filled", "true"); }
+const qs = params.get("status");
+if (qs && statusDefs.some(([n]) => n === qs)) {
+  state.status = qs;
+  document.querySelectorAll("#statusChips [data-status]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.status === qs ? "true" : "false"));
+}
+render();
+</script>
+</body>
+</html>

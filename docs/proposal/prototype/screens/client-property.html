@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No. 12, Sarv-e Gharbi Alley — Datum</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/estate.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.188.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.188.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="client-home.html" aria-label="Datum home">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.7" y="1.7" width="20.6" height="20.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 5.4l5.2 8.6H6.8z" fill="currentColor"/><path d="M4.6 17.4h14.8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+      <span class="brand__word">DATUM</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="client-explore.html?deal=Sale">Buy</a>
+      <a href="client-explore.html?deal=Rent">Rent</a>
+      <a href="client-explore.html?deal=Pre-sale">Pre-sale</a>
+      <a href="client-explore.html#map">Map</a>
+    </nav>
+    <div class="nav__right">
+      <span class="nav__lang"><span aria-current="true">EN</span><a href="#" lang="fa" dir="rtl">فا</a></span>
+      <a class="nav__link" href="#">Saved (2)</a>
+      <a class="btn btn--sm" href="dash-inventory.html">Agency sign in</a>
+      <button class="btn btn--sm menu-btn" data-menu-toggle aria-expanded="false">Menu</button>
+    </div>
+  </div>
+  <div class="nav__panel">
+    <a href="client-explore.html?deal=Sale">Buy</a>
+    <a href="client-explore.html?deal=Rent">Rent</a>
+    <a href="client-explore.html?deal=Pre-sale">Pre-sale</a>
+    <a href="dash-inventory.html">Agency sign in</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="prop-head">
+      <div>
+        <div class="crumb">
+          <a href="client-explore.html">← 10 apartments in Tehran</a>
+          <span>·</span>
+          <span>Ref D-1042</span>
+        </div>
+        <h1 class="d2">No. 12, Sarv-e Gharbi Alley</h1>
+        <p class="body" style="margin-top:6px">Saadat Abad, District 2, Tehran · <span class="tag tag--plain tag--ok">Published</span></p>
+        <div class="prop-facts">
+          <span><b>185</b>m²</span>
+          <span><b>3</b>bedrooms</span>
+          <span><b>3rd</b>of 6 floors</span>
+          <span><b>2019</b>built</span>
+        </div>
+      </div>
+      <div class="price">
+        <div class="price__total">17,800,000,000</div>
+        <div class="price__unit"><b>Toman</b> total · <b>96.2 M</b> per m²</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="prop-grid">
+      <aside class="rail" aria-label="Sections">
+        <div class="rail__title">SHEET 01</div>
+        <a href="#model" aria-current="true"><em>01</em><span>Model</span></a>
+        <a href="#facts"><em>02</em><span>Facts</span></a>
+        <a href="#location"><em>03</em><span>Location</span></a>
+        <a href="#renders"><em>04</em><span>Renders</span></a>
+        <a href="#record"><em>05</em><span>Record</span></a>
+      </aside>
+
+      <div class="prop-main">
+
+        <!-- 01 model -->
+        <section id="model" aria-label="3D model">
+          <div class="stage stage--prop" id="stage">
+            <canvas id="stageCanvas" aria-label="Interactive 3D model of the building"></canvas>
+
+            <div class="stage__hud stage__hud--tl">
+              <div class="stack stack--sm">
+                <span class="chip"><i class="chip__dot"></i><b>D-1042</b><span>sarvgharbi-v3.glb</span></span>
+                <span class="chip chip--wide"><span>GLB 2.0 · Draco · KTX2</span><b>4.2 MB</b><span>· 86.4k tris</span></span>
+                <span class="chip chip--slim"><b>4.2 MB</b><span>· GLB · 86.4k tris</span></span>
+              </div>
+            </div>
+
+            <div class="stage__hud stage__hud--tr">
+              <div class="sgroup sgroup--joined">
+                <button class="sbtn" data-preset="exterior" aria-pressed="true">Exterior</button>
+                <button class="sbtn" data-preset="street" aria-pressed="false">Street</button>
+                <button class="sbtn" data-preset="plan" aria-pressed="false">Plan</button>
+                <button class="sbtn" id="resetView" title="Reset view">Reset</button>
+              </div>
+            </div>
+
+            <div class="compass" aria-hidden="true">
+              <svg id="compassArrow" viewBox="0 0 24 24"><path d="M12 2.6l4.4 16.2L12 15.6 7.6 18.8z" fill="#E6E8E0"/><path d="M12 2.6v13" stroke="#F0703F" stroke-width="1.2"/></svg>
+            </div>
+
+            <div class="stage__hud stage__hud--bl">
+              <div class="hud-plate">
+                <div class="levelbar" role="group" aria-label="Section cut by level">
+                  <span class="lab">Section</span>
+                  <div class="sgroup">
+                    <button class="sbtn sbtn--wide" data-level="0" aria-pressed="true">All</button>
+                    <button class="sbtn sbtn--num" data-level="1" aria-pressed="false">1</button>
+                    <button class="sbtn sbtn--num" data-level="2" aria-pressed="false">2</button>
+                    <button class="sbtn sbtn--num" data-level="3" aria-pressed="false">3</button>
+                    <button class="sbtn sbtn--num" data-level="4" aria-pressed="false">4</button>
+                    <button class="sbtn sbtn--num" data-level="5" aria-pressed="false">5</button>
+                    <button class="sbtn sbtn--num" data-level="6" aria-pressed="false">6</button>
+                  </div>
+                </div>
+                <div class="readout" aria-live="polite" id="readout"><b>ALL LEVELS</b> <span>· 1,110 m² · 6 storeys · 12 units + lobby</span></div>
+              </div>
+            </div>
+
+            <div class="stage__hud stage__hud--br">
+              <span class="hint">Drag to orbit · scroll to zoom</span>
+            </div>
+
+            <div class="stage__loading" id="stageLoading"><p>Loading model · 4.2 MB</p></div>
+            <div class="stage__fallback">
+              <div class="stack">
+                <p class="d3" style="margin:0">3D view unavailable on this device</p>
+                <p class="small" style="margin:0;color:var(--stage-muted)">The model did not load. Scroll to the renders, or open the floor plan PDF.</p>
+                <a class="sbtn" href="#renders" style="justify-self:center">See model renders</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 facts -->
+        <section id="facts" class="facts-block">
+          <div>
+            <h2 class="h4" style="margin-bottom:10px">Unit 3 · third floor</h2>
+            <dl class="kv">
+              <div><dt>Area</dt><dd class="num">185 m²</dd></div>
+              <div><dt>Bedrooms</dt><dd>3</dd></div>
+              <div><dt>Bathrooms</dt><dd>2</dd></div>
+              <div><dt>Floor</dt><dd>3 of 6</dd></div>
+              <div><dt>Built</dt><dd class="num">2019</dd></div>
+              <div><dt>Facing</dt><dd>South, balcony</dd></div>
+              <div><dt>Parking</dt><dd>2 spaces, basement</dd></div>
+              <div><dt>Storage</dt><dd>1 room, 6 m²</dd></div>
+            </dl>
+          </div>
+          <div class="cta-box">
+            <div>
+              <div class="label">Monthly service charge</div>
+              <div class="data-lg">1.2 M Toman</div>
+            </div>
+            <div class="small">Unit is vacant. Visits run 10:00–19:00, Saturday to Thursday. The building has a lift, a resident manager and two basement parking levels.</div>
+            <div class="row">
+              <a class="btn btn--primary" href="#contact">Request a visit</a>
+              <a class="btn" href="#contact">Ask about the model</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 location -->
+        <section id="location" class="section">
+          <div class="sec-head">
+            <h2>Location</h2>
+            <p class="small">Pin at the building entrance, not the block centroid</p>
+          </div>
+          <div class="loc">
+            <div class="map" style="position:relative">
+              <div class="map__canvas" id="propMap" role="img" aria-label="Map showing the building entrance on Sarv-e Gharbi Alley, Saadat Abad"></div>
+              <div class="map__tl">TEHRAN · 35.7672°N 51.3735°E</div>
+              <div class="map__zoom">
+                <button type="button" id="mapIn" aria-label="Zoom in">+</button>
+                <button type="button" id="mapOut" aria-label="Zoom out">−</button>
+              </div>
+              <div class="map__attr">© OpenStreetMap contributors · CARTO</div>
+            </div>
+            <div class="loc__side">
+              <div class="loc__block">
+                <h3 class="h4">Address</h3>
+                <p>No. 12, Sarv-e Gharbi Alley, off Sarv Boulevard<br>Saadat Abad, District 2<br>Tehran 14669</p>
+              </div>
+              <div class="loc__block">
+                <h3 class="h4">Transit</h3>
+                <p>Sarv Metro, Line 3 · 7 min walk (550 m)<br>Bus 108 and 304 stop at the boulevard, 3 min walk</p>
+              </div>
+              <div class="loc__block">
+                <h3 class="h4">What is around</h3>
+                <p>Saadat Abad market 600 m · a 6-form school 400 m · a clinic 750 m · Saadat Abad park 900 m</p>
+              </div>
+              <div class="agent" id="contact">
+                <div class="monogram">MA</div>
+                <div>
+                  <h3 class="h4">Mina Ahmadi</h3>
+                  <p>Daneshvar Properties · District 2 office</p>
+                </div>
+                <a class="btn btn--sm" href="#">Call</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 renders -->
+        <section id="renders" class="section">
+          <div class="sec-head">
+            <h2>Renders from the model</h2>
+            <p class="small">Stills the agency published alongside the model</p>
+          </div>
+          <div class="renders">
+            <figure class="render">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-capture="0" alt="South elevation of the building with balconies on floors two to six">
+              <figcaption><span>South elevation</span><b>01 / 03</b></figcaption>
+            </figure>
+            <figure class="render">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-capture="1" alt="Rear and roof of the building seen from the north-west">
+              <figcaption><span>Rear and roof</span><b>02 / 03</b></figcaption>
+            </figure>
+            <figure class="render">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-capture="2" alt="Roof terrace and stair bulkhead on level six">
+              <figcaption><span>Roof terrace, level 06</span><b>03 / 03</b></figcaption>
+            </figure>
+          </div>
+          <p class="note">Each still is rendered from the same GLB the viewer loads. When WebGL is unavailable, these images and the floor plan PDF replace the model.</p>
+        </section>
+
+        <!-- 05 record -->
+        <section id="record" class="section">
+          <div class="sec-head">
+            <h2>Model record</h2>
+            <p class="small">What the agency uploaded, and when</p>
+          </div>
+          <dl class="record">
+            <div><dt>File</dt><dd class="num">GLB 2.0 · Draco · KTX2 · 4.2 MB</dd></div>
+            <div><dt>Geometry</dt><dd class="num">86,400 triangles · 6 levels · 12 units + lobby</dd></div>
+            <div><dt>Levels mapped</dt><dd class="num">L01 Ground / L02–L05 Typical / L06 Roof terrace</dd></div>
+            <div><dt>Textures</dt><dd class="num">6 atlases · 2048 px · one material per facade type</dd></div>
+            <div><dt>Origin</dt><dd class="num">Entrance threshold · metres · Y-up · north at −Z</dd></div>
+            <div><dt>Revision</dt><dd class="num">v3 · uploaded 14 Dec 2025, 09:41</dd></div>
+            <div><dt>Author</dt><dd>Daneshvar Studio, in-house</dd></div>
+          </dl>
+          <p class="note">Models are checked on upload: triangle budget, texture size, level names, origin and preview render. This listing passed on 14 Dec 2025.</p>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div>
+        <a class="brand brand--sm" href="client-home.html">
+          <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.7" y="1.7" width="20.6" height="20.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 5.4l5.2 8.6H6.8z" fill="currentColor"/><path d="M4.6 17.4h14.8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+          <span class="brand__word">DATUM</span>
+        </a>
+        <p class="small" style="margin-top:12px;max-width:32ch">Listings measured in Tehran. Prototype for review, December 2025.</p>
+      </div>
+      <div><h5>Explore</h5><a href="client-explore.html?deal=Sale">Buy</a><a href="client-explore.html?deal=Rent">Rent</a><a href="client-explore.html?deal=Pre-sale">Pre-sale</a></div>
+      <div><h5>Agencies</h5><a href="dash-overview.html">Office dashboard</a><a href="dash-inventory.html">Inventory</a><a href="dash-property.html">Model workflow</a></div>
+      <div><h5>System</h5><a href="design-system.html">Design system</a><a href="../index.html">All screens</a></div>
+    </div>
+    <div class="foot__base">
+      <span>Seed data. Amounts in Toman: M = million, B = billion.</span>
+      <span>Basemap © OpenStreetMap contributors · CARTO</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/icons.js"></script>
+<script src="../assets/demo.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script src="../assets/map.js"></script>
+<script type="module">
+import { createStage, LEVEL_TEXT } from "../assets/model.js";
+
+const canvas = document.getElementById("stageCanvas");
+const loading = document.getElementById("stageLoading");
+const readout = document.getElementById("readout");
+const compassArrow = document.getElementById("compassArrow");
+const stageEl = document.getElementById("stage");
+
+const setReadout = (n) => {
+  const t = LEVEL_TEXT[n];
+  readout.innerHTML = `<b>${t.head.toUpperCase()}</b> <span>· ${t.body}</span>`;
+};
+
+const stage = createStage(canvas, {
+  cut: 0,
+  preset: "exterior",
+  onLevel: (n) => {
+    setReadout(n);
+    document.querySelectorAll("[data-level]").forEach((b) =>
+      b.setAttribute("aria-pressed", b.dataset.level === String(n) ? "true" : "false"));
+  },
+  onAzimuth: (deg) => { compassArrow.style.transform = `rotate(${deg}deg)`; }
+});
+
+if (!stage) {
+  stageEl.classList.add("stage--fallback");
+  loading.hidden = true;
+} else {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    setTimeout(() => { loading.hidden = true; }, 280);
+  }));
+
+  document.querySelectorAll("[data-level]").forEach((b) => {
+    b.addEventListener("click", () => stage.setCut(Number(b.dataset.level)));
+  });
+
+  const presetBtns = document.querySelectorAll("[data-preset]");
+  presetBtns.forEach((b) => {
+    b.addEventListener("click", () => {
+      presetBtns.forEach((x) => x.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", "true");
+      stage.setPreset(b.dataset.preset);
+    });
+  });
+
+  const markPreset = (name) => presetBtns.forEach((x) =>
+    x.setAttribute("aria-pressed", x.dataset.preset === name ? "true" : "false"));
+
+  document.getElementById("resetView").addEventListener("click", () => {
+    stage.reset();
+    markPreset("exterior");
+  });
+
+  /* On phones the stage keeps two HUD chips and the section plate; the camera
+     presets and the readout dock under the canvas as a normal control bar. */
+  const mediaPhone = window.matchMedia("(max-width: 700px)");
+  const presetGroup = document.querySelector(".stage__hud--tr .sgroup");
+  const presetWrap = document.querySelector(".stage__hud--tr");
+  const placeControls = () => {
+    const bar = document.querySelector(".stage-bar");
+    if (mediaPhone.matches) {
+      if (!bar) {
+        const b = document.createElement("div");
+        b.className = "stage-bar";
+        b.appendChild(presetGroup);
+        b.appendChild(readout);
+        stageEl.after(b);
+      }
+    } else if (bar) {
+      presetWrap.appendChild(presetGroup);
+      document.querySelector(".hud-plate").appendChild(readout);
+      bar.remove();
+    }
+  };
+  placeControls();
+  if (mediaPhone.addEventListener) mediaPhone.addEventListener("change", placeControls);
+
+  /* deep links used by the review board: ?preset=plan&cut=3 */
+  const q = new URLSearchParams(location.search);
+  if (q.get("cut") !== null && q.get("cut") !== "") stage.setCut(Number(q.get("cut")));
+  if (q.get("preset")) { markPreset(q.get("preset")); stage.setPreset(q.get("preset")); }
+
+  // model captures for the renders strip
+  setTimeout(async () => {
+    try {
+      const shots = await stage.captures();
+      document.querySelectorAll("img[data-capture]").forEach((img, i) => {
+        if (shots[i]) img.src = shots[i];
+      });
+    } catch (err) { /* keep the strip empty rather than show a broken box */ }
+  }, 420);
+}
+
+/* section rail scrollspy */
+const railLinks = [...document.querySelectorAll(".rail a")];
+const sections = railLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+if ("IntersectionObserver" in window && sections.length) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      railLinks.forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + e.target.id ? "true" : "false"));
+    });
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  sections.forEach((s) => io.observe(s));
+}
+
+/* map */
+const mapEl = document.getElementById("propMap");
+const property = DEMO.listings[0];
+const map = datumMap({
+  container: mapEl,
+  pins: [property],
+  selected: property.ref,
+  center: [property.lat, property.lng],
+  zoom: 15,
+  metro: { name: property.metro.name, min: property.metro.min, dist: property.metro.dist, lat: 35.7632, lng: 51.3775 }
+});
+if (map) {
+  document.getElementById("mapIn").addEventListener("click", () => map.zoomIn());
+  document.getElementById("mapOut").addEventListener("click", () => map.zoomOut());
+}
+</script>
+</body>
+</html>

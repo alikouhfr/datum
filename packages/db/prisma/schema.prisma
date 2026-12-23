@@ -1,0 +1,11 @@
+// Datum schema. Phase 0 holds the generator and datasource only.
+// The full datamodel (countries, agencies, listings, models, inquiries) lands in Phase 2;
+// the revised draft is docs/proposal/01-schema.prisma.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

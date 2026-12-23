@@ -1,0 +1,33 @@
+{
+  "name": "datum",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "bun@1.3.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:client": "turbo run dev --filter=@datum/client",
+    "dev:dashboard": "turbo run dev --filter=@datum/dashboard",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "e2e": "turbo run e2e",
+    "verify": "turbo run typecheck lint test build e2e",
+    "db:ping": "bun run packages/db/src/ping.ts",
+    "db:validate": "bun run --filter @datum/db validate",
+    "db:generate": "bun run --filter @datum/db generate"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.0.0",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.17.0",
+    "turbo": "2.11.17",
+    "typescript": "^5.9.0",
+    "vitest": "5.1.2"
+  }
+}

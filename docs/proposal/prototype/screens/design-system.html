@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system — Datum</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/estate.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.188.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.188.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="../index.html" aria-label="Datum screens">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.7" y="1.7" width="20.6" height="20.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 5.4l5.2 8.6H6.8z" fill="currentColor"/><path d="M4.6 17.4h14.8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+      <span class="brand__word">DATUM</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="../index.html">All screens</a>
+      <a href="client-property.html">Property</a>
+      <a href="dash-inventory.html">Dashboard</a>
+      <a href="design-system.html" aria-current="page">Design system</a>
+    </nav>
+    <div class="nav__right">
+      <span class="label">Sheet 00</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="board-intro">
+    <div>
+      <h1 class="d1">The measured plate.</h1>
+      <p class="lead" style="margin-top:16px">A drawing-sheet system for property records: cool paper, ink rules, data in mono, and a dark stage reserved for the model itself.</p>
+    </div>
+    <div>
+      <p class="body">The category default is an airy white page, a blue accent and rounded photo cards. Datum refuses that: the listing is a record that gets measured, so the interface borrows from survey sheets and title blocks instead of travel brochures. Every rule in this sheet exists to keep one listing comparable with the next.</p>
+    </div>
+  </section>
+
+  <!-- 01 palette -->
+  <section class="ds-sec" aria-labelledby="pal-h">
+    <div class="sec-head"><h2 id="pal-h">Palette</h2><p class="small">Contrast measured on the ground it ships on</p></div>
+    <div class="swatches">
+      <div class="swatch"><div class="swatch__chip" style="background:#E4E6E1;color:#12160F"></div><h3>paper</h3><p>#E4E6E1 · page ground</p></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#F2F3EE;color:#12160F"></div><h3>sheet</h3><p>#F2F3EE · panels, hover rows</p></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#FBFBF7;color:#12160F"></div><h3>raise</h3><p>#FBFBF7 · inputs, selects</p></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#12160F;color:#E4E6E1"></div><h3>ink</h3><p>#12160F · 14.6:1 on paper</p></div>
+
+      <div class="swatch"><div class="swatch__chip" style="background:#3A413B;color:#E4E6E1"></div><h3>ink-2</h3><p>#3A413B · body copy · 8.4:1</p></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#5C635D;color:#F2F3EE"></div><h3>ink-3</h3><p>#5C635D · labels · 4.9:1 on paper</p></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#C3C7BE;color:#12160F"></div><h3>line</h3><p>#C3C7BE · hairline, no ratio rule</p></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#767D74;color:#FBFBF7"></div><h3>line-strong</h3><p>#767D74 · control borders · 3.4:1</p></div>
+
+      <div class="swatch"><div class="swatch__chip" style="background:#DE5120;color:#12160F"></div><h3>accent</h3><p>#DE5120 · fill · 3.2:1 on paper</p></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#DE5120;color:#12160F"><b>ink on accent 4.6:1</b></div><h3>accent-ink</h3><p>#12160F · never white on accent</p></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#A0360F;color:#F2F3EE"></div><h3>accent-text</h3><p>#A0360F · links, small text · 5.5:1</p></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#F2F3EE;color:#12160F;border-color:#C3C7BE"><span style="color:#28603D;font-weight:600">ok 5.9</span> · <span style="color:#855600;font-weight:600">warn 5.0</span> · <span style="color:#9B2419;font-weight:600">danger 6.3</span></div><h3>status</h3><p>on paper, all above 4.5:1</p></div>
+
+      <div class="swatch"><div class="swatch__chip" style="background:#0F120F;color:#E6E8E0"></div><h3>stage</h3><p>#0F120F · model surface</p></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#0F120F;color:#E6E8E0"><span style="color:#9AA096">muted 7.0:1</span></div><h3>stage-muted</h3><p>#9AA096 · HUD secondary</p></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#0F120F;color:#F0703F"><b>accent 6.4:1</b></div><h3>stage-accent</h3><p>#F0703F · section line, active</p></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#0F120F;color:#E6E8E0"><b>15.3:1</b></div><h3>stage-text</h3><p>#E6E8E0 · HUD primary</p></div>
+    </div>
+    <p class="note" style="margin-top:16px">Ratios are WCAG 2.1 contrast against the named surface. <span class="mono">accent</span> is a fill token and is never used as a glyph colour; <span class="mono">accent-text</span> is its text-safe sibling.</p>
+  </section>
+
+  <!-- 02 type -->
+  <section class="ds-sec" aria-labelledby="type-h">
+    <div class="sec-head"><h2 id="type-h">Typography</h2><p class="small">Two families. Width does the talking, not weight.</p></div>
+    <div class="grid" style="row-gap:28px">
+      <div class="c8">
+        <div class="label" style="margin-bottom:8px">Display · Archivo, wdth 112, wght 600, tracking −0.022em</div>
+        <p class="d1" style="margin-bottom:24px">No. 12, Sarv-e Gharbi Alley</p>
+        <div class="label" style="margin-bottom:8px">Heading · Archivo, wdth 106, wght 600</div>
+        <p class="d2" style="margin-bottom:24px">Inventory by district</p>
+        <div class="label" style="margin-bottom:8px">Body · Archivo, wdth 100, 15px / 1.5, max 66ch</div>
+        <p class="body">Every listing carries a measured floor plan, a pin at the entrance and, where the agency captured one, a 3D model you can rotate and cut by floor.</p>
+      </div>
+      <div class="c4">
+        <div class="label" style="margin-bottom:8px">Data · Azeret Mono, 12–34px, tabular</div>
+        <p class="data-xl" style="margin-bottom:6px">17,800,000,000</p>
+        <p class="mono" style="margin:0 0 22px">185 m² · 3 of 6 · 96.2 M / m²<br>35.7672°N 51.3735°E<br>86,400 tris · 4.2 MB · v3</p>
+        <div class="label" style="margin-bottom:8px">Persian · Vazirmatn, 400 / 600</div>
+        <p lang="fa" dir="rtl" style="font-family:var(--font-fa);font-size:20px;line-height:1.7;margin:0 0 6px">آپارتمان ۱۲، کوچه سرو غربی</p>
+        <p lang="fa" dir="rtl" style="font-family:var(--font-fa);font-size:14px;line-height:1.9;margin:0;color:var(--ink-2)">هر آگهی با نقشه اندازه‌گیری‌شده، نشانِ ورودی ساختمان و مدل سه‌بعدی منتشر می‌شود.</p>
+      </div>
+    </div>
+    <div style="margin-top:28px">
+      <div class="spec-row"><span class="label">Display / d1</span><span>Archivo · clamp 34–60px · wdth 112 · wght 600 · line-height 0.98 · used once per page</span></div>
+      <div class="spec-row"><span class="label">Heading / d2–d3</span><span>Archivo · 34 / 24 / 19px · wdth 106–110 · wght 600 · sentence case</span></div>
+      <div class="spec-row"><span class="label">Body / lead</span><span>Archivo 15px · line-height 1.5 · 66ch max · ink-2 on paper</span></div>
+      <div class="spec-row"><span class="label">Label</span><span>Archivo 12px · wght 500 · ink-3 · sentence case, no tracking, never used as an eyebrow above a heading</span></div>
+      <div class="spec-row"><span class="label">Data</span><span>Azeret Mono 12–13px in tables, 19–34px for figures · tabular numerals · Latin digits always</span></div>
+      <div class="spec-row"><span class="label">Persian</span><span>Vazirmatn 400/600 · line-height 1.7+ · Persian digits in UI copy, Latin digits for refs, coordinates and model metadata</span></div>
+    </div>
+  </section>
+
+  <!-- 03 form -->
+  <section class="ds-sec" aria-labelledby="form-h">
+    <div class="sec-head"><h2 id="form-h">Form and spacing</h2><p class="small">Rules before boxes, boxes before shadows</p></div>
+    <div class="grid" style="row-gap:24px">
+      <div class="c4">
+        <div class="label" style="margin-bottom:10px">Spacing · 4px base</div>
+        <div class="row" style="gap:0;align-items:flex-end;height:80px">
+          <span style="width:4px;height:4px;background:var(--ink)"></span>
+          <span style="width:8px;height:8px;background:var(--ink);margin-left:8px"></span>
+          <span style="width:12px;height:12px;background:var(--ink);margin-left:8px"></span>
+          <span style="width:16px;height:16px;background:var(--ink);margin-left:8px"></span>
+          <span style="width:24px;height:24px;background:var(--ink);margin-left:8px"></span>
+          <span style="width:32px;height:32px;background:var(--ink);margin-left:8px"></span>
+          <span style="width:48px;height:48px;background:var(--ink);margin-left:8px"></span>
+        </div>
+        <p class="small" style="margin-top:10px">4 · 8 · 12 · 16 · 24 · 32 · 48 · 64. Sections use 48–64 above and 24–32 below a heading.</p>
+      </div>
+      <div class="c4">
+        <div class="label" style="margin-bottom:10px">Radii</div>
+        <div class="row" style="gap:12px">
+          <span style="width:52px;height:40px;border:1px solid var(--ink);border-radius:0;display:grid;place-items:center" class="mono">0</span>
+          <span style="width:52px;height:40px;border:1px solid var(--ink);border-radius:2px;display:grid;place-items:center" class="mono">2</span>
+          <span style="width:52px;height:40px;border:1px solid var(--ink);border-radius:4px;display:grid;place-items:center" class="mono">4</span>
+        </div>
+        <p class="small" style="margin-top:10px">0 media and panels · 2 controls, tags, map chrome · 4 dialogs only. Pills are never used.</p>
+      </div>
+      <div class="c4">
+        <div class="label" style="margin-bottom:10px">Elevation</div>
+        <div class="row" style="gap:12px;align-items:flex-end">
+          <span style="display:block;width:80px;height:48px;background:var(--sheet);border:1px solid var(--line)"></span>
+          <span style="display:block;width:80px;height:48px;background:var(--raise);border:1px solid var(--ink)"></span>
+          <span style="display:block;width:80px;height:48px;background:var(--stage)"></span>
+        </div>
+        <p class="small" style="margin-top:10px">No drop shadows. Depth comes from ground shifts (paper → sheet → raise) and the dark stage. Only the map and HUD use an alpha scrim.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 components -->
+  <section class="ds-sec" aria-labelledby="comp-h">
+    <div class="sec-head"><h2 id="comp-h">Components</h2><p class="small">Live controls; hover and focus work on this page</p></div>
+    <div class="grid" style="row-gap:24px">
+      <div class="c6 stack">
+        <span class="label">Buttons</span>
+        <div class="row">
+          <button class="btn btn--primary" type="button">Search</button>
+          <button class="btn" type="button">Open the model</button>
+          <button class="btn btn--quiet" type="button">Cancel</button>
+          <button class="btn" type="button" disabled>Unavailable</button>
+        </div>
+        <p class="small">Rest: accent fill, ink text (4.6:1). Hover: #E96A35. Pressed: #C24519, paper text. Focus: 2px #A0360F, offset 2. Disabled: 42%. Transition 130 ms, colour only.</p>
+      </div>
+      <div class="c6 stack">
+        <span class="label">Segmented, tags, checkbox</span>
+        <div class="row">
+          <div class="seg" role="group" aria-label="Demo segmented" id="dsSeg">
+            <button type="button" aria-pressed="true">Buy</button>
+            <button type="button" aria-pressed="false">Rent</button>
+            <button type="button" aria-pressed="false">Pre-sale</button>
+          </div>
+          <label class="check"><input type="checkbox" checked> Has 3D model</label>
+        </div>
+        <div class="row">
+          <span class="tag tag--ok">Published</span>
+          <span class="tag tag--accent">Model 62%</span>
+          <span class="tag tag--warn">No model</span>
+          <span class="tag tag--danger">Failed</span>
+          <span class="tag tag--muted">Draft</span>
+        </div>
+        <p class="small">Segmented controls are 36px high. Tags carry a 6px square, not a pill. Checkboxes are 16px, ink fill when checked.</p>
+      </div>
+      <div class="c6 stack">
+        <span class="label">Fields</span>
+        <div class="row row--top" style="gap:16px">
+          <div class="field" style="flex:1;min-width:160px">
+            <label for="ds-input">District</label>
+            <input class="input" id="ds-input" type="text" value="Saadat Abad">
+          </div>
+          <div class="field" style="flex:1;min-width:160px">
+            <label for="ds-sel">Deal</label>
+            <select class="select" id="ds-sel"><option>Buy</option><option>Rent</option></select>
+          </div>
+        </div>
+        <p class="small">40px high, 1px line-strong border (3.4:1), raise fill. Focus: ink border plus 2px accent-text outline. Placeholder ink-3.</p>
+      </div>
+      <div class="c6 stack">
+        <span class="label">Data row and link</span>
+        <div class="panel" style="padding:0">
+          <div style="display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)">
+            <span><b style="font-weight:520">No. 12, Sarv-e Gharbi Alley</b><span class="small" style="display:block">Saadat Abad, D2 · floor 3 of 6</span></span>
+            <span class="num">185 m²</span><span class="num">17.8 B</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;padding:14px 16px;background:var(--paper)">
+            <span><b style="font-weight:520">Unit 4, 8 Golestan-e Dovvom</b><span class="small" style="display:block">Zafaraniyeh, D3 · floor 4 of 5</span></span>
+            <span class="num">142 m²</span><span class="num">19.6 B</span>
+          </div>
+        </div>
+        <p class="small">Rows are links, never cards. Selected rows shift to sheet and turn the index square accent. Numerals are right-aligned in mono.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 icons -->
+  <section class="ds-sec" aria-labelledby="icons-h">
+    <div class="sec-head"><h2 id="icons-h">Icons</h2><p class="small">Tabler Icons · 16px · 1.75 stroke · inherit currentColor</p></div>
+    <div class="iconset" id="iconset"></div>
+    <p class="note" style="margin-top:14px">Icons only appear where they replace a label or mark a control (sidebar, map zoom, stage buttons). They are never used as decorative toppers above headings.</p>
+  </section>
+
+  <!-- 06 3D + map surfaces -->
+  <section class="ds-sec" aria-labelledby="surf-h">
+    <div class="sec-head"><h2 id="surf-h">Stage and map surfaces</h2><p class="small">Two dark/neutral instruments inside the paper page</p></div>
+    <div class="grid" style="row-gap:24px">
+      <div class="c7">
+        <div class="stage" style="height:380px">
+          <canvas id="dsStage" aria-hidden="true"></canvas>
+          <div class="stage__hud stage__hud--tl"><span class="chip"><i class="chip__dot"></i><b>D-1042</b><span>section at level 03</span></span></div>
+          <div class="stage__hud stage__hud--br"><span class="chip"><span>HUD glass: none</span><b>solid 86% scrim</b></span></div>
+        </div>
+        <p class="small" style="margin-top:10px">The stage is the only place a model appears. HUD chips are solid scrims (86% stage), never blurred. Section line is stage-accent, 1px. Captions stay in Azeret Mono at 12px.</p>
+      </div>
+      <div class="c5">
+        <div class="map" style="height:380px">
+          <div class="map__canvas" id="dsMap"></div>
+          <div class="map__tl">TEHRAN · 35.7672°N 51.3735°E</div>
+          <div class="map__zoom"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button></div>
+          <div class="map__attr">© OpenStreetMap contributors · CARTO</div>
+        </div>
+        <p class="small" style="margin-top:10px">Basemap is CARTO Positron desaturated to 0.42. Pins are 22px squares: paper fill, ink border, 8px accent centre; the selected pin inverts to accent. Metro markers are 10px lozenges.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06b markets and agencies -->
+  <section class="ds-sec" aria-labelledby="market-h">
+    <div class="sec-head"><h2 id="market-h">Markets and agencies</h2><p class="small">Added after the 23 Dec answers: Q1, Q2, Q9</p></div>
+    <div class="grid" style="row-gap:24px">
+      <div class="c5 stack">
+        <span class="label">Market picker · header, closed and open</span>
+        <span class="picker" style="align-self:flex-start">IR <b>· Toman</b> <span aria-hidden="true">▾</span></span>
+        <div class="menu" role="list" aria-label="Markets example">
+          <div class="menu__row" role="listitem" aria-current="true"><span>Iran</span><span class="data">IR · Toman</span></div>
+          <div class="menu__note">The next market appears here in <span class="mono">position</span> order. Choosing one loads <span class="mono">/{code}</span> with its currency and locale.</div>
+        </div>
+        <p class="small">Country code and currency only, no flags. A button that opens a listbox; Enter follows the link to that market's home.</p>
+      </div>
+      <div class="c7 stack">
+        <span class="label">Agency line · exchange price · currency</span>
+        <span class="agency-line"><span>Listed by</span><b style="font-weight:560">Daneshvar Properties</b><span class="tag tag--plain tag--ok">Verified</span></span>
+        <div class="panel" style="padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+          <div class="row between"><span>Exchange · cash difference</span><span class="data">2,400,000,000 Toman</span></div>
+          <div class="row between"><span>Exchange · straight swap</span><span class="data">—</span></div>
+          <div class="row between"><span>Sale, Iran (IRT, 0 decimals)</span><span class="data">17,800,000,000 Toman</span></div>
+          <div class="row between"><span>Sale, UAE (AED, 2 decimals)</span><span class="data">1,250,000.00 AED</span></div>
+        </div>
+        <div class="row">
+          <div class="seg" role="group" aria-label="Deal types example" id="dsDeals">
+            <button type="button" aria-pressed="true">Buy</button>
+            <button type="button" aria-pressed="false">Rent</button>
+            <button type="button" aria-pressed="false">Pre-sale</button>
+            <button type="button" aria-pressed="false">Exchange</button>
+          </div>
+          <span class="small">The fourth chip only appears where <span class="mono">enabled_deal_types</span> includes it</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 RTL -->
+  <section class="ds-sec" aria-labelledby="rtl-h">
+    <div class="sec-head"><h2 id="rtl-h">Right to left</h2><p class="small">Persian is a first-class locale, not a translation layer</p></div>
+    <div class="grid" style="row-gap:24px">
+      <div class="c7">
+        <div class="rtl-demo">
+          <h3>جست‌وجو بر اساس متراژ، قیمت هر متر و خودِ ساختمان</h3>
+          <p>هر آگهی با نقشه اندازه‌گیری‌شده، نشانِ ورودی و مدل سه‌بعدی منتشر می‌شود.</p>
+          <div class="rtl-search">
+            <div><span>شهر</span><b>تهران</b></div>
+            <div><span>نوع معامله</span><b>خرید</b></div>
+            <div><span>منطقه</span><b>همه مناطق</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="c5">
+        <ul class="rules" style="grid-template-columns:1fr;gap:0;list-style:none;padding:0;margin:0">
+          <li style="padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink-2)">Tailwind logical utilities only (<span class="mono">ps-*</span>, <span class="mono">ms-*</span>, <span class="mono">start-*</span>); no physical left/right.</li>
+          <li style="padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink-2)">Vazirmatn for Persian copy; Archivo and Azeret Mono still carry Latin refs and numerals.</li>
+          <li style="padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink-2)">Persian digits in UI copy; Latin digits for D-1042, coordinates and model metadata.</li>
+          <li style="padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink-2)">Maps stay in the same orientation. Only directional icons (arrows, chevrons) mirror.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 motion -->
+  <section class="ds-sec" aria-labelledby="motion-h">
+    <div class="sec-head"><h2 id="motion-h">Motion</h2><p class="small">One authored moment, one tween, no loops</p></div>
+    <div class="spec-row"><span class="label">Section cut</span><span>180 ms crossfade of the cut plane and readout; the camera does not move. This is the signature interaction.</span></div>
+    <div class="spec-row"><span class="label">Camera preset</span><span>560 ms cubic ease-out on position, target and fov. Exterior 30° · Street 46° · Plan top-down.</span></div>
+    <div class="spec-row"><span class="label">Controls</span><span>Colour and border change in 120–140 ms; nothing lifts or scales on hover.</span></div>
+    <div class="spec-row"><span class="label">Reduced motion</span><span>Presets snap, auto-rotate stops, the cut still changes state and the readout still announces it.</span></div>
+  </section>
+
+  <!-- 09 rules -->
+  <section class="ds-sec" aria-labelledby="rules-h">
+    <div class="sec-head"><h2 id="rules-h">Rules of the system</h2><p class="small">Short enough to check in review</p></div>
+    <div class="rules">
+      <div>
+        <h3 class="h4">Do</h3>
+        <ul>
+          <li>Lead with the record: address, area, floor, price, model state.</li>
+          <li>Use a rule before a box; ink rules open sections, hairline rules separate rows.</li>
+          <li>Keep numerals in mono and align them right in tables.</li>
+          <li>Say when a fact is missing: “No model”, “Survey booked 27 Dec”.</li>
+          <li>Keep one accent per screen and never use accent as body text.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="h4">Don't</h3>
+        <ul>
+          <li>No hero metrics, icon toppers, feature tiles or eyebrows.</li>
+          <li>No pill controls, glass panels or shadows standing in for hierarchy.</li>
+          <li>No stock photography of smiling agents or skylines.</li>
+          <li>No invented scores, valuations or “trending” badges.</li>
+          <li>No third font, no extra weight set, no gradient text.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__base" style="border-top:0;margin-top:0">
+      <span>Datum prototype · sheet 00 · December 2025</span>
+      <span><a class="link" href="../index.html">All screens</a> · <a class="link" href="client-property.html">Property page</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/icons.js"></script>
+<script src="../assets/demo.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script src="../assets/map.js"></script>
+<script type="module">
+import { createStage } from "../assets/model.js";
+
+document.querySelectorAll("#dsSeg, #dsDeals").forEach((seg) => seg.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+}));
+
+const names = ["search","map-pin","cube","building","building-community","chart-bar","users","settings","message-circle","chevron-right","chevron-left","arrow-right","check","circle-check","alert-triangle","upload","download","refresh","external-link","phone","share-2","compass","ruler-measure","calendar","eye","filter","sort-descending","clock","photo","file-text","trash","pencil"];
+document.getElementById("iconset").innerHTML = names
+  .map((n) => `<div><span class="ico">${icon(n, 16)}</span>${n}</div>`).join("");
+
+createStage(document.getElementById("dsStage"), { mini: true, interactive: false, cut: 3, preset: "exterior", shadows: false, autoRotate: true });
+
+const dsMap = datumMap({
+  container: document.getElementById("dsMap"),
+  pins: [DEMO.listings[0]], selected: "D-1042", center: [35.7672, 51.3735], zoom: 15,
+  metro: { name: "Sarv", min: 7, dist: 550, lat: 35.7632, lng: 51.3775 }
+});
+const zoomBtns = document.querySelectorAll("#dsMap ~ .map__zoom button, .map__zoom button");
+if (dsMap) zoomBtns.forEach((b, i) => b.addEventListener("click", () => (i === 0 ? dsMap.zoomIn() : dsMap.zoomOut())));
+</script>
+</body>
+</html>
