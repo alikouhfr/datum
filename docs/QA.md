@@ -254,7 +254,28 @@ Spec: `docs/specs/phase-6-model-admin.md`.
 
 **Not built yet**
 
-- Viewer honouring fallback rule (HIDE / PDF-only) and stored default preset (carried to Phase 7 viewer pass); agency public registration form (invite-only note now) and account suspension enforcement (Phase 7); inquiry inbox + contact loop, Persian/RTL, saved searches, phone OTP (Phase 7); SEO hard 404s, rate limits, observability (Phase 8); Java adapters behind the new Platform/Account/Workspace ports (Phase 9)
+- viewer honouring fallback rule HIDE / PDF-only and stored default preset (carried to Phase 7 viewer pass); agency public registration form (invite-only note now) and account suspension enforcement (Phase 7); inquiry inbox + contact loop, Persian/RTL, saved searches, phone OTP (Phase 7); SEO hard 404s, rate limits, observability (Phase 8); Java adapters behind the new Platform/Account/Workspace ports (Phase 9)
+
+## Phase 7 — Contact loop, saved, compare, locales (in progress, 24 Dec 2026)
+
+Spec: `docs/specs/phase-7-contact-loop-locales.md`.
+
+**Shipped so far**
+
+- Inquiry inbox (core agency-scoped queries + reply notes + status actions, dashboard /inquiries list + detail, live nav count) and 4-per-IP+phone/10-minute client inquiry rate limit (core createRateLimiter, 2 tests).
+- Client account core (PhoneOtp migration + model, SmsProvider port + dev file/console provider, OTP HMAC/TTL/attempts, findOrCreateClient, favorites merge/list/remove, saved searches, inquiry history) and client surface (signed HMAC session cookie, /[country]/account with OTP request/verify, MergeSaved localStorage merge, saved listings/searches/inquiry history, sign out; ListingActions save + compare controls; /[country]/compare URL-driven 4-ref comparison; signed-in SaveSearchForm).
+- SEO/sharing: metadataBase + per-route generateMetadata (home, search, property, agency, compare, account noindex, not-found), OG cards via /api/og ImageResponse (market/listing/agency, palette literals), sitemap.ts, robots.ts, error.tsx 500 page, not-found metadata.
+- e2e: client account.spec (2: OTP save merge/sign-out/sign-in/save search; compare shareable + cap), seo.spec (1: metadata/OG PNG/sitemap/robots/404/account noindex); dashboard workspace inbox tests (2); platform EXCHANGE test made independent of parallel temporary listings; dashboard Playwright expect timeout 10 s; browse inquiry confirmation locator scoped to div[role=status].
+
+**Verification**
+
+- `bun run verify`: 24 tasks successful, 0 failed. Unit 124 (contracts 44, core 61, ui 4, viewer 15). E2E 40 (client 22, dashboard 18).
+- Screenshots: `docs/screens/phase-7/{account-1440,account-390,compare-1440,compare-390,og-D-1042,og-daneshvar-properties}.png` — all 200, no overflow, no console errors; vision review of OG listing card, compare row and account phone form clean.
+- Final state after gate: db:seed + model:process --all → 14 properties, 5 inquiries, 8 users, 0 phone_otps, 0 favorites; no servers running.
+
+**Still open**
+
+- Persian pass (`fa` copy across client routes, Vazirmatn/RTL audit incl. Persian digits for copy vs Latin refs/coords/model metadata, RTL Playwright snapshots) and Phase 7 close-out once that lands.
 
 
 
