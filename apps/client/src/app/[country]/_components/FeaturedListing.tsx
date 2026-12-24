@@ -3,8 +3,8 @@ import NextLink from "next/link";
 import { DealPrice, Tag, buttonClass } from "@datum/ui";
 import type { FeaturedListingProps } from "./featuredListing.types";
 
-// Featured listing with the stage slot drawn at its final 16/10 ratio. Phase 4 mounts
-// the viewer in this box; until then the box states the model facts from the row.
+// Featured listing with the stage frame drawn at its final 16/10 ratio. The live viewer
+// mounts on the listing's own property page; this cover states the model facts from the row.
 export const FeaturedListing = ({ market, card, summary }: FeaturedListingProps): ReactElement => {
   const sizeMb = card.modelSizeBytes != null ? (card.modelSizeBytes / 1_048_576).toFixed(1) : null;
   const tris = card.modelTriangles != null ? card.modelTriangles.toLocaleString("en-US") : null;
@@ -30,7 +30,7 @@ export const FeaturedListing = ({ market, card, summary }: FeaturedListingProps)
             </p>
           </div>
           <p className="small m-0 text-stage-muted">
-            The interactive cut-by-floor viewer lands in Phase 4.
+            The cut-by-floor viewer opens from the listing page.
           </p>
         </div>
 

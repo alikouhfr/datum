@@ -148,13 +148,14 @@ describe.skipIf(!databaseUrl)("prisma repositories against the seeded database",
       ref: "D-1042",
       modelFileName: "sarvgharbi-v3.glb",
       modelLevelsCount: 6,
-      modelTriangles: 86_400,
       metroName: "Sarv",
       metroWalkMin: 7,
       parking: 2,
       agentName: "Mina Ahmadi",
       agencyStatus: "VERIFIED",
     });
+    // Triangle count is whatever the model row holds: the seeded value or the Draco output.
+    expect(detail?.modelTriangles).toBeGreaterThan(0);
     expect(detail?.metroLat).toBeCloseTo(35.764366, 4);
     expect(detail?.metroLng).toBeCloseTo(51.368511, 4);
     expect(detail?.builtYear).toBe(2019);
@@ -214,5 +215,32 @@ describe.skipIf(!databaseUrl)("prisma repositories against the seeded database",
     });
     expect(row?.message).toContain("third storey");
     await db.inquiry.delete({ where: { id: created.id } });
+  });
+
+  it("loads the model stage record with its levels for a published listing", async () => {
+    const iran = await iranMarket();
+    const stage = await core.property.getModelStage(iran.id, "d-1042");
+    expect(stage).not.toBeNull();
+    // Assert the row's stable facts only: storageKey, triangles and captureKeys change
+    // when scripts/model-process.ts has run against the seeded database.
+    expect(stage).toMatchObject({
+      ref: "D-1042",
+      status: "READY",
+      fileName: "sarvgharbi-v3.glb",
+      format: "glb",
+      levelsCount: 6,
+      revision: 3,
+    });
+    expect(stage?.storageKey).toMatch(/^models\/D-1042\/.*sarvgharbi-v3\.glb$|^models\/D-1042\/r3\/model\.glb$/);
+    expect(stage?.triangles).toBeGreaterThan(0);
+    expect(stage?.captureKeys).toEqual(expect.any(Array));
+    expect(stage?.levels).toHaveLength(6);
+    expect(stage?.levels[0]).toMatchObject({ levelIndex: 1, storeyLabel: "LEVEL 01" });
+    expect(stage?.levels[0]?.nodeName).toMatch(/^L01_/);
+    expect((await core.property.getModelStage(iran.id, "D-1046"))?.status).toBe("PROCESSING");
+    expect(await core.property.getModelStage(iran.id, "D-1048")).toBeNull();
+    const turkiye = await core.country.getMarket("tr");
+    if (!turkiye) throw new Error("seed missing");
+    expect(await core.property.getModelStage(turkiye.id, "D-1042")).toBeNull();
   });
 });

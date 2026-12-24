@@ -2,8 +2,9 @@ import type { ReactElement } from "react";
 import { Tag } from "@datum/ui";
 import type { StageSlotProps } from "./stageSlot.types";
 
-// The stage slot is drawn at its final 16/10 ratio so the page does not move when
-// Phase 4 mounts the viewer. Until then it states the model facts held on the row.
+// The placeholder drawn at the stage's 16/10 ratio for every listing whose model is not
+// READY with stage assets on disk (processing, failed, none, or a READY row the stage
+// could not be prepared for). READY listings with assets use PropertyStage instead.
 export const StageSlot = ({ card }: StageSlotProps): ReactElement => {
   const isReady = card.modelStatus === "READY";
 
@@ -30,7 +31,10 @@ export const StageSlot = ({ card }: StageSlotProps): ReactElement => {
               The file, size and triangle count are in the model record.
             </p>
           </div>
-          <p className="small m-0 text-stage-muted">The interactive cut-by-floor viewer lands in Phase 4.</p>
+          <p className="small m-0 text-stage-muted">
+            The stage files for this model are not on disk yet — process the model again to
+            restore the viewer.
+          </p>
         </>
       ) : card.modelStatus === "PROCESSING" ? (
         <>
@@ -41,7 +45,7 @@ export const StageSlot = ({ card }: StageSlotProps): ReactElement => {
               opens when the model is ready.
             </p>
           </div>
-          <p className="small m-0 text-stage-muted">No viewer until validation passes.</p>
+          <p className="small m-0 text-stage-muted">The viewer mounts when validation passes.</p>
         </>
       ) : card.modelStatus === "FAILED" ? (
         <>

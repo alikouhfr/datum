@@ -2,7 +2,7 @@
 
 A real-estate marketplace that starts in Tehran: a public client app, an agency dashboard and a platform admin layer. Two Next.js 16 apps on one Postgres, with a Java-service seam planned behind repository ports.
 
-Status: **Phase 3 — Client browse** complete: `/ir` home, `/ir/search` with URL filters and a MapLibre map kept in sync with the ledger, `/ir/property/[ref]` with the stage slot, model record, entrance pin + metro marker and an inquiry form that writes to Postgres, and `/ir/agency/[slug]`. Client `:3100/` · system sheet `:3100/style`. The ten-phase plan is in `docs/proposal/02-phases.md`; the phase log is `docs/QA.md`; per-phase specs are in `docs/specs/`.
+Status: **Phase 4 — Model** complete: the property stage runs a live three.js/R3F viewer (Exterior / Street / Plan presets, section cut by storey, compass, readout) behind a poster-first SSR frame with a stills fallback, served from signed `/api/files/...` links; a CLI pipeline validates a GLB, Draco-compresses it, renders the poster + three stills and writes the READY model row and its levels, with seven sample fixtures committed. Phase 3 browse stays: `/ir` home, `/ir/search` with URL filters and a synced MapLibre map, `/ir/property/[ref]`, `/ir/agency/[slug]`. Client `:3100/` · system sheet `:3100/style`. The ten-phase plan is in `docs/proposal/02-phases.md`; the phase log is `docs/QA.md`; per-phase specs are in `docs/specs/` and `docs/model-authoring.md` holds the GLB authoring contract.
 
 ## Layout
 
@@ -16,9 +16,11 @@ packages/db             Prisma 7 schema, migrations, seed (Phase 2)
 packages/ui             tokens, fonts, icons, components (Phase 1)
 packages/viewer         three.js property stage (Phase 4)
 packages/maps           MapLibre wrapper (Phase 3)
-scripts                 shot.mjs (screenshots), sync-maplibre-worker.mjs, future pipeline tools
+scripts                 shot.mjs (screenshots), sync-maplibre-worker.mjs, sync-viewer-assets.mjs, make-fixture.ts, model-process.ts, measure-viewer-budget.mjs
+fixtures                sample GLBs (7 READY models + broken-over-budget.glb) authored by make-fixture.ts
+docs/model-authoring.md the GLB contract: node names, limits, pipeline output, Blender checklist
 docs/proposal           the proposal, schema draft, phases, prototype, exports
-docs/specs              per-phase specs written before code (phase-3-client-browse.md)
+docs/specs              per-phase specs written before code (phase-3-client-browse.md, phase-4-model.md)
 docs/QA.md              what was verified, phase by phase
 ```
 
@@ -38,6 +40,8 @@ bun install
 bun run db:generate                               # Prisma client into packages/db/src/generated
 bun run db:migrate                                # apply prisma/migrations (init)
 bun run db:seed                                   # IR + TR markets, 14 listings, 2 agencies
+bun run model:fixture                             # author the sample GLBs into fixtures/ (committed; only needed after editing the script)
+bun run model:process --all                      # validate → Draco → poster + 3 stills → READY rows for the 7 seeded fixtures
 bun run db:ping
 bun run dev                                       # client :3100 · dashboard :3101
 ```
@@ -59,13 +63,17 @@ The prototype is static and separate: `cd docs/proposal/prototype && python3 -m 
 | `bun run e2e` | Playwright smoke set (needs a prior build) |
 | `bun run db:validate` | `prisma validate` with the pinned CLI |
 | `bun run db:generate` | `prisma generate` (build owns this step from Phase 2) |
+| `bun run model:fixture` | author the sample GLBs into `fixtures/` (`scripts/make-fixture.ts`) |
+| `bun run model:process` | run the GLB pipeline for one file (`<glb> --ref D-1042`) or `--all` READY fixtures |
+| `bun scripts/measure-viewer-budget.mjs` | measure the viewer JS chain in gzipped bytes against the 320 kB budget (needs `next start` on :3100) |
 
 ## Environment
 
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | Postgres connection; loaded from the repo root `.env` by the apps, Prisma and scripts |
-| `AUTH_SECRET` | Auth.js signing secret |
+| `AUTH_SECRET` | Auth.js signing secret; also keys HMAC-signed `/api/files` links |
+| `DATUM_STORAGE_DIR` | optional root for processed models/poster/stills (default `.storage/`) |
 | `AUTH_TRUST_HOST` | `true` in production builds behind a host header |
 | `BACKEND_MODE` | `prisma` now, `java` once the HTTP adapter exists |
 

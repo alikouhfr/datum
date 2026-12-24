@@ -7,14 +7,14 @@ import { LocationPanel } from "./_components/LocationPanel";
 import { ModelRecord } from "./_components/ModelRecord";
 import { PropertyHeader } from "./_components/PropertyHeader";
 import { PropertySpecs } from "./_components/PropertySpecs";
-import { StageSlot } from "./_components/StageSlot";
+import { PropertyStage } from "./_components/PropertyStage";
 import { loadPropertyData } from "./_lib/propertyData";
 
 export const instant = false;
 
 const Page = async ({ params }: PageProps<"/[country]/property/[ref]">): Promise<ReactElement> => {
   const { country, ref } = await params;
-  const { market, markets, counts, card, pins, metro } = await loadPropertyData(country, ref);
+  const { market, markets, counts, card, pins, metro, stage } = await loadPropertyData(country, ref);
 
   return (
     <>
@@ -25,13 +25,17 @@ const Page = async ({ params }: PageProps<"/[country]/property/[ref]">): Promise
 
         <div className="grid gap-8 pt-6 min-[961px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div className="flex min-w-0 flex-col gap-8">
-            <StageSlot card={card} />
+            <PropertyStage card={card} stage={stage} />
             <PropertySpecs market={market} card={card} />
             <LocationPanel market={market} card={card} pins={pins} metro={metro} />
           </div>
           <aside className="flex min-w-0 flex-col gap-8">
             <AgencyBlock marketCode={market.code} card={card} />
-            <ModelRecord card={card} />
+            <ModelRecord
+              card={card}
+              authorName={stage?.authorName ?? null}
+              processedAt={stage?.processedAt ?? null}
+            />
             <InquiryPanel
               agencyName={card.agencyName}
               countryCode={market.code}

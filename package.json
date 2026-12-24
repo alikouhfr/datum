@@ -22,10 +22,17 @@
     "db:generate": "bun run --filter @datum/db generate",
     "db:migrate": "bun run --filter @datum/db migrate",
     "db:deploy": "bun run --filter @datum/db deploy",
-    "db:seed": "bun run --filter @datum/db seed"
+    "db:seed": "bun run --filter @datum/db seed",
+    "model:fixture": "bun scripts/make-fixture.ts",
+    "model:process": "bun scripts/model-process.ts"
   },
   "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
     "@playwright/test": "1.66.1",
+    "draco3d": "1.5.9",
+    "sharp": "0.35.6",
     "@types/node": "^24.0.0",
     "dotenv": "^18.0.10",
     "eslint": "^10.17.0",

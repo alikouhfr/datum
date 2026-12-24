@@ -13,6 +13,7 @@ export type PropertyService = {
   search: (countryId: string, filters: PropertyFilters) => Promise<PropertySearchResult>;
   getByRef: (countryId: string, ref: string) => Promise<PropertyCard | null>;
   districts: PropertyRepository["listDistricts"];
+  getModelStage: PropertyRepository["getModelStage"];
 };
 
 export const createPropertyService = (repository: PropertyRepository): PropertyService => ({
@@ -31,4 +32,6 @@ export const createPropertyService = (repository: PropertyRepository): PropertyS
   getByRef: (countryId, ref) => repository.findPublishedByRef(countryId, ref.toUpperCase()),
 
   districts: repository.listDistricts,
+
+  getModelStage: (countryId, ref) => repository.getModelStage(countryId, ref.toUpperCase()),
 });

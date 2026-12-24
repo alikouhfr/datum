@@ -74,8 +74,8 @@ test("a listing row opens the property page with the stage slot, model record an
 
   await expect(page.getByRole("heading", { level: 1, name: "No. 12, Sarv-e Gharbi Alley" })).toBeVisible();
   await expect(page.getByText("17,800,000,000 Toman").first()).toBeVisible();
-  await expect(page.getByText("Stage placeholder")).toBeVisible();
-  await expect(page.getByText("6 levels")).toBeVisible();
+  await expect(page.locator("[data-stage-root]")).toBeVisible();
+  await expect(page.getByRole("img", { name: "D-1042 exterior render of the building model" })).toBeVisible();
   await expect(page.getByText("sarvgharbi-v3.glb").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Daneshvar Properties" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Daneshvar Properties" })).toHaveAttribute(

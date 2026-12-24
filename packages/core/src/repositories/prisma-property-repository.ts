@@ -114,6 +114,50 @@ export const createPrismaPropertyRepository = (db: Db): PropertyRepository => ({
     });
     return rows;
   },
+
+  getModelStage: async (countryId, ref) => {
+    const row = await db.property.findFirst({
+      where: { countryId, ref, status: "PUBLISHED", deletedAt: null },
+      select: {
+        id: true,
+        ref: true,
+        model: { include: { levels: { orderBy: { levelIndex: "asc" } } } },
+      },
+    });
+    if (!row?.model) return null;
+    const model = row.model;
+    const captureKeys = Array.isArray(model.captureKeys)
+      ? model.captureKeys.filter((key): key is string => typeof key === "string")
+      : [];
+    return {
+      propertyId: row.id,
+      ref: row.ref,
+      status: model.status,
+      fileName: model.fileName,
+      format: model.format,
+      storageKey: model.storageKey,
+      sourceKey: model.sourceKey,
+      posterKey: model.posterKey,
+      captureKeys,
+      fallbackPlanKey: model.fallbackPlanKey,
+      fileSizeBytes: model.fileSizeBytes,
+      triangles: model.triangles,
+      textureAtlases: model.textureAtlases,
+      textureMaxEdge: model.textureMaxEdge,
+      levelsCount: model.levelsCount,
+      revision: model.revision,
+      authorName: model.authorName,
+      failureReason: model.failureReason,
+      processedAt: model.processedAt,
+      levels: model.levels.map((level) => ({
+        levelIndex: level.levelIndex,
+        nodeName: level.nodeName,
+        storeyLabel: level.storeyLabel,
+        unitsCount: level.unitsCount,
+        areaM2: level.areaM2 != null ? Number(level.areaM2) : null,
+      })),
+    };
+  },
 });
 
 const toCard = (row: CardRow): PropertyCard => ({

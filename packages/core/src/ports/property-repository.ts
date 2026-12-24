@@ -75,10 +75,42 @@ export type PropertyListOptions = {
   agencyId?: string;
 };
 
+export type ModelStageLevel = {
+  levelIndex: number;
+  nodeName: string;
+  storeyLabel: string;
+  unitsCount: number | null;
+  areaM2: number | null;
+};
+
+export type ModelStageRecord = {
+  propertyId: string;
+  ref: string;
+  status: ModelStatus;
+  fileName: string;
+  format: string;
+  storageKey: string;
+  sourceKey: string | null;
+  posterKey: string | null;
+  captureKeys: string[];
+  fallbackPlanKey: string | null;
+  fileSizeBytes: number;
+  triangles: number | null;
+  textureAtlases: number | null;
+  textureMaxEdge: number | null;
+  levelsCount: number | null;
+  revision: number;
+  authorName: string | null;
+  failureReason: string | null;
+  processedAt: Date | null;
+  levels: ModelStageLevel[];
+};
+
 export type PropertyRepository = {
   countByCountry: (countryId: string) => Promise<CountryInventoryCounts>;
   listPublished: (countryId: string, options?: PropertyListOptions) => Promise<PropertyCard[]>;
   searchPublished: (countryId: string, filters: PropertyFilters) => Promise<PropertyCard[]>;
   findPublishedByRef: (countryId: string, ref: string) => Promise<PropertyCard | null>;
   listDistricts: (countryId: string) => Promise<DistrictOption[]>;
+  getModelStage: (countryId: string, ref: string) => Promise<ModelStageRecord | null>;
 };
