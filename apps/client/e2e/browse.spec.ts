@@ -108,7 +108,9 @@ test("the inquiry form validates on the server, saves, and confirms", async ({ p
   await page.getByLabel("Message").fill("Is the model cut by floor available for the third storey?");
   await page.getByRole("button", { name: "Send inquiry" }).click();
 
-  const confirmation = page.getByRole("status");
+  // The property page also has a transient <p role="status"> for the stage loader; the
+  // inquiry confirmation is the div status panel inside the inquiry section.
+  const confirmation = page.locator("div[role='status']");
   await expect(confirmation).toContainText("Inquiry sent");
   await expect(confirmation).toContainText("Daneshvar Properties has your message about No. 12, Sarv-e Gharbi Alley");
   await expect(confirmation).toContainText("+989120000101");

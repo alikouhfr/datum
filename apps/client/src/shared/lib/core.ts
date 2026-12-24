@@ -1,4 +1,5 @@
-import { createCore } from "@datum/core";
+import { resolve } from "node:path";
+import { createCore, createDevSmsProvider } from "@datum/core";
 import type { Core } from "@datum/core";
 import { createDb } from "@datum/db";
 import type { Db } from "@datum/db";
@@ -12,7 +13,14 @@ export const getCore = (): Core => {
     const databaseUrl = process.env["DATABASE_URL"];
     if (!databaseUrl) throw new Error("DATABASE_URL is missing from the environment");
     const db = createDb(databaseUrl);
-    store.__datum = { db, core: createCore(db) };
+    const smsLogPath = process.env["DATUM_SMS_LOG"] ?? resolve(process.cwd(), "../../.storage/sms-dev.log");
+    store.__datum = {
+      db,
+      core: createCore(db, {
+        sms: createDevSmsProvider({ logPath: smsLogPath }),
+        otpSecret: process.env["AUTH_SECRET"] ?? "datum-local-otp-secret",
+      }),
+    };
   }
   return store.__datum.core;
 };

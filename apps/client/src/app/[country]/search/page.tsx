@@ -3,6 +3,8 @@ import NextLink from "next/link";
 import { EmptyState, buttonClass } from "@datum/ui";
 import { MarketFooter } from "../_components/MarketFooter";
 import { MarketHeader } from "../_components/MarketHeader";
+import { getClientSession } from "@/shared/lib/clientSession";
+import { SaveSearchForm } from "./_components/SaveSearchForm";
 import { SearchControls } from "./_components/SearchControls";
 import { SearchExplorer } from "./_components/SearchExplorer";
 import { loadSearchData } from "./_lib/searchData";
@@ -12,6 +14,13 @@ export const instant = false;
 const Page = async ({ params, searchParams }: PageProps<"/[country]/search">): Promise<ReactElement> => {
   const [{ country }, raw] = await Promise.all([params, searchParams]);
   const data = await loadSearchData(country, raw);
+  const clientSession = await getClientSession();
+  const queryParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(raw)) {
+    const single = Array.isArray(value) ? value[0] : value;
+    if (typeof single === "string" && single.length > 0) queryParams.set(key, single);
+  }
+  const queryString = queryParams.toString();
   const { market, markets, filters, counts, listings, pins, districts, dealOptions, sortOptions, priceMajor, hasActiveFilters } = data;
   const money = { minorUnits: market.currencyMinorUnits, label: market.currencyLabel };
 
@@ -29,6 +38,8 @@ const Page = async ({ params, searchParams }: PageProps<"/[country]/search">): P
               : `${listings.length} of ${counts.published} published listings match.`}
           </p>
         </section>
+
+        {clientSession ? <SaveSearchForm country={country} query={queryString} /> : null}
 
         {counts.published > 0 ? (
           <SearchControls
