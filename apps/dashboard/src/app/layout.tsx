@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
+import { fontData, fontFa, fontUi } from "@datum/ui/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Datum — agency dashboard",
-  description: "Datum agency dashboard. Phase 0 placeholder; sign-in lands in Phase 5.",
+  title: { default: "Datum — agency dashboard", template: "%s · Datum office" },
+  description: "Datum agency dashboard.",
 };
 
 const RootLayout = ({ children }: LayoutProps<"/">) => (
-  <html lang="en" dir="ltr" className="h-full antialiased">
-    <body className="flex min-h-full flex-col">{children}</body>
+  <html
+    lang="en"
+    dir="ltr"
+    className={`${fontUi.variable} ${fontData.variable} ${fontFa.variable} h-full antialiased`}
+  >
+    <body className="min-h-full">{children}</body>
   </html>
 );
 

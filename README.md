@@ -2,7 +2,7 @@
 
 A real-estate marketplace that starts in Tehran: a public client app, an agency dashboard and a platform admin layer. Two Next.js 16 apps on one Postgres, with a Java-service seam planned behind repository ports.
 
-Status: **Phase 0 — Ground** complete. The ten-phase plan is in `docs/proposal/02-phases.md`.
+Status: **Phase 1 — System** complete: tokens, fonts and components live in `@datum/ui`, the client shell runs at `:3100/` and the system sheet at `:3100/style`. The ten-phase plan is in `docs/proposal/02-phases.md`; the phase log is `docs/QA.md`.
 
 ## Layout
 

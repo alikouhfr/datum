@@ -32,3 +32,32 @@ Phase-by-phase record of what shipped and what the gate printed. The proposal's 
 **Not built yet**
 
 - no tables or seed (Phase 2), no tokens or fonts (Phase 1); the placeholder pages use plain Tailwind neutral colours
+
+## Phase 1 — System (23 Dec 2026)
+
+**Shipped**
+
+- `@datum/ui` token source: `src/styles/tokens.css` — the 22 colour tokens, three type stacks, radius and container scale, plus the `d1/d2/d3/lead/label/small/data/data-lg/data-xl/page/page-narrow` utilities. Consumed by both apps with `@import "@datum/ui/tokens.css"`; `@source "../"` teaches Tailwind to scan the package's own classes
+- fonts: `packages/ui/assets/fonts/{archivo-latin,azeret-mono-latin,vazirmatn-arabic}.woff2` loaded by `packages/ui/src/fonts.ts` with `next/font/local` (literal `src` arrays, Archivo declared with the 62–125% stretch range), exposing `--font-archivo`, `--font-azeret`, `--font-vazirmatn`
+- formatters: `formatMoney` (minor units → locale grouping, compact B/M, label) and `dealPriceLines` (sale, pre-sale, rent with or without monthly, full deposit, exchange difference or swap); `Money` and `DealPrice` components on top
+- 24 components: Brand, Button (+`buttonClass`), Segmented, Field, Input, Select, Checkbox, Tag, Rule, Link (+`linkClass`), Skeleton, EmptyState, KV, Figures, BarList, RecordList, LedgerTable/LedgerHead/LedgerRow, StepsNav, SideNav, SiteHeader (+ mobile panel), SiteFooter, Breadcrumb
+- client app: home rebuilt as the Phase 1 shell (header, hero, specimen ledger + deal price + KV plate, footer); `/style` is the full system sheet on live components — palette with measured contrast, typography, form and spacing, components, data blocks, 32 Tabler icons, markets and agencies, RTL specimen, motion, rules
+- dashboard app: shell on SideNav + breadcrumb bar + Figures + empty state; the Phase 0 dark placeholder is gone
+
+**Deviations, recorded on purpose**
+
+- **shadcn init deferred.** No Radix primitive was needed in this phase: the sheet's checkbox and select are native controls restyled to spec. The first primitive that needs Radix behaviour (the market picker listbox in Phase 3, or a dialog in Phase 5) starts with `shadcn init --rtl --base radix` and follows the restyle + codemod rules. Nothing was vendored and left unused
+- shared components use `next/link` for internal hrefs (Brand, SiteHeader, SiteFooter, Breadcrumb, Segmented, LedgerRow, app pages); `@tabler/icons-react` is declared in both apps as well as in `@datum/ui`, because bun's workspace layout does not expose a dependency the app does not declare
+
+**Gate — `bun run verify`**
+
+- turbo: 22 tasks successful, 0 failed (typecheck 8, lint 8, test 2, build 2, e2e 2)
+- unit tests: 15 in `@datum/ui` (4 contrast groups over tokens.css: text pairs ≥ 4.5:1, stage pairs ≥ 4.5:1, borders ≥ 3:1, accent confirmed not a text colour; `formatMoney` 5; `dealPriceLines` 6) + 1 in `@datum/contracts`
+- e2e: 7 specs passed — client 4 (home header/title; ground is `rgb(228, 230, 225)` and `Archivo` is loaded; `/style` h1 + six sections; 390 px no scroll on `/` and `/style`), dashboard 3 (sidebar + breadcrumb; ground token; 390 px no scroll)
+- screenshots (production builds, full page, no console errors): `docs/screens/phase-1/home-1440.png`, `home-390.png`, `style-1440.png`, `style-390.png`, `dashboard-1440.png`, `dashboard-390.png`
+- visual review at 1440 and 390 (home, sheet, dashboard) found polish only, fixed before the last export: two ledger rows marked selected on home, a price-per-m² specimen with mixed decimals, an orphaned sidebar footer line, `text-wrap: pretty` on ledger rows and footer note, `text-balance` on the DealPrice primary line
+
+**Not built yet**
+
+- the `/style` market picker is a static specimen; it becomes a live listbox in Phase 2–3
+- stage and map surfaces, property/search routes (Phases 3–4); dashboard auth, inventory and queries (Phase 5)

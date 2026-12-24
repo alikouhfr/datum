@@ -1,10 +1,2 @@
 @import "tailwindcss";
-
-:root {
-  color-scheme: dark;
-}
-
-body {
-  background: #0f120f;
-  color: #e6e8e0;
-}
+@import "@datum/ui/tokens.css";
