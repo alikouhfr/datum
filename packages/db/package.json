@@ -11,6 +11,9 @@
     "lint": "eslint .",
     "validate": "prisma validate",
     "generate": "prisma generate",
+    "migrate": "prisma migrate dev",
+    "deploy": "prisma migrate deploy",
+    "seed": "bun src/seed.ts",
     "ping": "bun src/ping.ts"
   },
   "dependencies": {

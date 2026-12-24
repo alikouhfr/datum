@@ -1,6 +1,6 @@
+import { dealPriceLines } from "@datum/contracts";
+import type { DealPriceInput } from "@datum/contracts";
 import { cn } from "../lib/cn";
-import { dealPriceLines } from "../lib/deal-price";
-import type { DealPriceInput } from "../lib/deal-price";
 
 export type DealPriceProps = DealPriceInput & {
   size?: "md" | "lg";

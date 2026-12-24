@@ -13,6 +13,7 @@
   "dependencies": {
     "@datum/contracts": "workspace:*",
     "@datum/core": "workspace:*",
+    "@datum/db": "workspace:*",
     "@datum/maps": "workspace:*",
     "@datum/ui": "workspace:*",
     "@datum/viewer": "workspace:*",

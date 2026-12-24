@@ -16,6 +16,7 @@ export type HeaderLink = {
 export type SiteHeaderProps = {
   links: HeaderLink[];
   right?: ReactNode;
+  mobileExtra?: ReactNode;
   menuLabel?: string;
   brandHref?: string;
 };
@@ -25,6 +26,7 @@ const iconProps = { size: 16, stroke: 1.75, "aria-hidden": true } as const;
 export const SiteHeader = ({
   links,
   right,
+  mobileExtra,
   menuLabel = "Menu",
   brandHref = "/",
 }: SiteHeaderProps) => {
@@ -79,6 +81,7 @@ export const SiteHeader = ({
               </Link>
             ))}
           </nav>
+          {mobileExtra ? <div className="page border-t border-line pt-3">{mobileExtra}</div> : null}
         </div>
       ) : null}
     </header>

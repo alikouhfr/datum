@@ -1,6 +1,6 @@
+import { formatMoney } from "@datum/contracts";
+import type { MoneyInput } from "@datum/contracts";
 import { cn } from "../lib/cn";
-import { formatMoney } from "../lib/money";
-import type { MoneyInput } from "../lib/money";
 
 export type MoneyProps = MoneyInput & {
   className?: string;

@@ -9,6 +9,9 @@
 //   - marketplace: many agencies from day one; an agency has a status, a platform
 //     admin role exists for verification.
 //   - optional studio credit on the model row.
+//   - Phase 2 corrections: countries.currency_label (the word shown beside an amount:
+//     "Toman", "TRY") and properties.neighborhood (neighbourhood name, kept apart from
+//     the numbered district so cards can read "Saadat Abad, D2").
 //
 // Prisma 7 keeps the datasource URL out of this file: it lives in prisma.config.ts
 // (datasource.url = process.env.DATABASE_URL) and the runtime passes an adapter
@@ -49,6 +52,9 @@ model Country {
   name               String    @db.VarChar(80)
   // ISO 4217. IRT (Toman) and IRR both exist; we store what the market quotes in.
   currency           String    @db.Char(3)
+  // Display word beside an amount. ISO codes like IRT are not legal Intl currencies,
+  // so the formatter formats the number and appends this label.
+  currencyLabel      String    @db.VarChar(40)
   // 0 for Toman, 2 for dirham, lira or dollar. All amount columns are minor units.
   currencyMinorUnits Int       @default(0)
   defaultLocale      String    @db.VarChar(5)
@@ -204,6 +210,7 @@ model Property {
 
   // Address and location
   streetAddress  String      @db.VarChar(240)
+  neighborhood   String?     @db.VarChar(80)
   unitLabel      String?     @db.VarChar(60)
   postalCode     String?     @db.VarChar(20)
   latitude       Float?

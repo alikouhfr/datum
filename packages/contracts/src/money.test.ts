@@ -8,7 +8,10 @@ describe("formatMoney", () => {
   });
 
   it("formats two-decimal currencies from minor units", () => {
-    expect(formatMoney({ amount: 125_000_000, minorUnits: 2, label: "AED" })).toBe("1,250,000.00 AED");
+    expect(formatMoney({ amount: 125_000_000, minorUnits: 2, label: "TRY" })).toBe("1,250,000.00 TRY");
+    expect(formatMoney({ amount: 125_000_000, minorUnits: 2, label: "AED", locale: "en-AE" })).toBe(
+      "1,250,000.00 AED",
+    );
   });
 
   it("compacts to B and M with one decimal when needed", () => {

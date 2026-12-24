@@ -1,6 +1,5 @@
+import type { DealType } from "./enums";
 import { formatMoney } from "./money";
-
-export type DealType = "SALE" | "RENT" | "PRE_SALE" | "EXCHANGE";
 
 export type MoneySpec = {
   minorUnits: number;
@@ -61,7 +60,50 @@ export const dealPriceLines = ({
   }
 
   const primary = priceAmount != null ? fmt(priceAmount) : "Price on request";
-  const secondary =
-    pricePerM2Amount != null ? `${fmt(pricePerM2Amount)} / m²` : null;
+  const secondary = pricePerM2Amount != null ? `${fmt(pricePerM2Amount)} / m²` : null;
   return { primary, secondary };
+};
+
+export type CompactDealPriceLines = {
+  price: string;
+  priceSub: string | null;
+};
+
+// The ledger-row form: compact B/M amounts, short deal labels.
+export const compactDealPriceLines = ({
+  dealType,
+  priceAmount,
+  pricePerM2Amount,
+  depositAmount,
+  rentAmount,
+  money,
+}: DealPriceInput): CompactDealPriceLines => {
+  const fmt = (amount: bigint | number) =>
+    formatMoney({ amount, minorUnits: money.minorUnits, label: money.label, compact: true });
+
+  if (dealType === "EXCHANGE") {
+    const hasDifference = priceAmount != null && Number(priceAmount) > 0;
+    return {
+      price: "Exchange",
+      priceSub: hasDifference ? `${fmt(priceAmount)} difference` : "Straight swap",
+    };
+  }
+
+  if (dealType === "RENT") {
+    const hasMonthly = rentAmount != null && Number(rentAmount) > 0;
+    if (depositAmount != null) {
+      return {
+        price: fmt(depositAmount),
+        priceSub: hasMonthly && rentAmount != null ? `${fmt(rentAmount)} / mo` : "No monthly payment",
+      };
+    }
+    return hasMonthly && rentAmount != null
+      ? { price: `${fmt(rentAmount)} / mo`, priceSub: null }
+      : { price: "—", priceSub: null };
+  }
+
+  return {
+    price: priceAmount != null ? fmt(priceAmount) : "—",
+    priceSub: pricePerM2Amount != null ? `${fmt(pricePerM2Amount)} / m²` : null,
+  };
 };

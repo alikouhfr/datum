@@ -1,6 +1,7 @@
 // Money is stored as integer minor units plus a currency label (see the schema).
-// Toman has minorUnits 0, dirham and dollar 2. Formatters never guess: the caller
-// passes the market config.
+// Toman has minorUnits 0; dirham, lira and dollar have 2. Formatters never guess: the
+// caller passes the market config. This module is React-free so server services and
+// the later Java adapter share the same rules.
 
 export type MoneyInput = {
   amount: bigint | number;

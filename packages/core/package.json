@@ -8,9 +8,15 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@datum/contracts": "workspace:*",
+    "@datum/db": "workspace:*"
   },
   "devDependencies": {
-    "@datum/config": "workspace:*"
+    "@datum/config": "workspace:*",
+    "dotenv": "^18.0.10"
   }
 }

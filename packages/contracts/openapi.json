@@ -1,0 +1,426 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Datum contracts",
+    "version": "0.1.0",
+    "description": "Schemas shared by the Next server actions and the future Java HTTP adapter. Amounts are integer minor units serialised as decimal strings."
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Country": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "currencyLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "currencyMinorUnits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "defaultLocale": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 10
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "LTR",
+              "RTL"
+            ]
+          },
+          "enabledDealTypes": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SALE",
+                "RENT",
+                "PRE_SALE",
+                "EXCHANGE"
+              ]
+            }
+          },
+          "mapProvider": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 40
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "currency",
+          "currencyLabel",
+          "currencyMinorUnits",
+          "defaultLocale",
+          "direction",
+          "enabledDealTypes",
+          "mapProvider",
+          "isActive",
+          "position"
+        ],
+        "additionalProperties": false
+      },
+      "Property": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[A-Z]-\\d{4}$"
+          },
+          "dealType": {
+            "type": "string",
+            "enum": [
+              "SALE",
+              "RENT",
+              "PRE_SALE",
+              "EXCHANGE"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "ARCHIVED"
+            ]
+          },
+          "streetAddress": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 240
+          },
+          "neighborhood": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 80
+          },
+          "district": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "number": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "name",
+              "number"
+            ],
+            "additionalProperties": false
+          },
+          "city": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "slug"
+            ],
+            "additionalProperties": false
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          },
+          "areaM2": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "bedrooms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "bathrooms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "floor": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "floorsTotal": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "builtYear": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "priceAmount": {
+            "nullable": true,
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "depositAmount": {
+            "nullable": true,
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "rentAmount": {
+            "nullable": true,
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "pricePerM2Amount": {
+            "nullable": true,
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "exchangeNote": {
+            "nullable": true,
+            "type": "string"
+          },
+          "pinAccuracy": {
+            "type": "string",
+            "enum": [
+              "EXACT",
+              "APPROXIMATE"
+            ]
+          },
+          "latitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "longitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "metroName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "metroWalkMin": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "metroDistanceM": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "modelStatus": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "MISSING",
+              "PROCESSING",
+              "READY",
+              "FAILED"
+            ]
+          },
+          "agency": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "PENDING",
+                  "VERIFIED",
+                  "SUSPENDED"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "slug",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ref",
+          "dealType",
+          "status",
+          "streetAddress",
+          "neighborhood",
+          "district",
+          "city",
+          "country",
+          "areaM2",
+          "bedrooms",
+          "bathrooms",
+          "floor",
+          "floorsTotal",
+          "builtYear",
+          "currency",
+          "priceAmount",
+          "depositAmount",
+          "rentAmount",
+          "pricePerM2Amount",
+          "exchangeNote",
+          "pinAccuracy",
+          "latitude",
+          "longitude",
+          "metroName",
+          "metroWalkMin",
+          "metroDistanceM",
+          "modelStatus",
+          "agency"
+        ],
+        "additionalProperties": false
+      },
+      "PropertyFilters": {
+        "type": "object",
+        "properties": {
+          "deal": {
+            "type": "string",
+            "enum": [
+              "SALE",
+              "RENT",
+              "PRE_SALE",
+              "EXCHANGE"
+            ]
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "minArea": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maxArea": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minPrice": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "maxPrice": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "bedrooms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "model": {
+            "type": "boolean"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "newest",
+              "price-asc",
+              "price-desc",
+              "area-desc",
+              "ppsqm-asc"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_FAILED",
+              "UNAUTHORIZED",
+              "FORBIDDEN",
+              "NOT_FOUND",
+              "CONFLICT",
+              "RATE_LIMITED",
+              "MODEL_GATE_FAILED",
+              "INTERNAL"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {}
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "VALIDATION_FAILED",
+          "UNAUTHORIZED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONFLICT",
+          "RATE_LIMITED",
+          "MODEL_GATE_FAILED",
+          "INTERNAL"
+        ]
+      }
+    }
+  }
+}

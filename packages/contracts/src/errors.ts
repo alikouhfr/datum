@@ -1,6 +1,7 @@
+import { z } from "zod";
+
 // Shared error codes for the Prisma services and, later, the Java HTTP adapter.
-// Closed list: the transport envelope is { code, message, details }. Phase 2 extends it
-// with the validation cases once the schemas exist.
+// Closed list: the transport envelope is { code, message, details }.
 export const ERROR_CODES = [
   "VALIDATION_FAILED",
   "UNAUTHORIZED",
@@ -13,3 +14,11 @@ export const ERROR_CODES = [
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
+
+export const errorEnvelopeSchema = z.object({
+  code: z.enum(ERROR_CODES),
+  message: z.string(),
+  details: z.unknown().optional(),
+});
+
+export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>;

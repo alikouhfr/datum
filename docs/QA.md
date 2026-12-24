@@ -61,3 +61,34 @@ Phase-by-phase record of what shipped and what the gate printed. The proposal's 
 
 - the `/style` market picker is a static specimen; it becomes a live listbox in Phase 2–3
 - stage and map surfaces, property/search routes (Phases 3–4); dashboard auth, inventory and queries (Phase 5)
+
+## Phase 2 — Market & data (24 Dec 2026)
+
+**Shipped**
+
+- `@datum/contracts` on zod 4.6: `countrySchema` (code, currency + label + minor units, locale, direction, enabled deal types, map provider, position), `propertyDtoSchema` (amounts as decimal strings), `propertyFiltersSchema` + `parsePropertyFilters` (drops malformed query values instead of throwing), enum schemas, `errorEnvelopeSchema`. `formatMoney`, `dealPriceLines` and the new `compactDealPriceLines` moved here from `@datum/ui` so server code (and later Java) share one set of rules; `@datum/ui` re-exports them. `bun run openapi` (inside the package) writes `openapi.json` with the five schemas the Java team will read (committed on purpose)
+- `@datum/db`: schema copied from `docs/proposal/01-schema.prisma` plus two corrections made while seeding — `Country.currencyLabel` (IRT is not a legal Intl code, so the formatter appends "Toman"/"TRY") and `Property.neighborhood` (so a card reads "Saadat Abad, D2" without overloading the district row); both added back into the doc schema. Migration `20261224061815_init` applied (19 tables, 9 enums)
+- `@datum/db` seed (idempotent wipe + insert): 2 countries (IR active with SALE/RENT/PRE_SALE/EXCHANGE, IRT 0 decimals, fa-IR RTL; TR fixture with SALE/RENT, TRY 2 decimals, tr-TR LTR), 2 cities, 23 districts (Tehran 1–22 + Beşiktaş), 2 VERIFIED agencies, 7 users, 14 listings (12 published, 2 drafts; D-1050 exchange with cash difference and note; D-1051 rent with no monthly; three listings under Sarv Estates), 9 model rows (7 READY, 1 PROCESSING, 1 FAILED), 67 model levels, 5 inquiries, 168 daily stat rows. Printed counts: `countries 2, cities 2, districts 23, agencies 2, users 7, properties 14, published 12, models 9, levels 67, inquiries 5, statRows 168`
+- `@datum/core`: ports (`CountryRepository`, `PropertyRepository`), Prisma adapters, `CountryService` (`resolveMarketCode`: cookie → edge country header → Accept-Language matched on default locale → position order; inactive markets never returned), `PropertyService`, `createCore(db)` factory
+- client app: `/` resolves and redirects; `/[country]` layout returns the not-found page for unknown/inactive codes; market home reads Postgres (counts, five newest published listings, real deal-price lines, market record with currency, format example and enabled deal types); `MarketPicker` listbox client component (keyboard arrows/Enter/Escape, outside click, remember cookie `datum_market`, also rendered in the mobile menu through a new `SiteHeader.mobileExtra` prop); branded `not-found.tsx`
+- `scripts/shot.mjs` lives in the repo now (Playwright + installed Chrome; prints status, overflow and console errors); the scratch harness is no longer needed
+
+**Decisions and deviations, recorded on purpose**
+
+- **Text direction follows the UI language, not the market.** UI copy is English until the Persian pass in Phase 7, so `/ir` renders LTR even though `Country.direction` is RTL and `defaultLocale` is fa-IR; both are seeded, validated and shown in the market record. The `[country]` layout wraps children in a `lang`/`dir` element, which is where `fa` flips in Phase 7 (the `<html>` lives in the root layout and cannot vary by route)
+- **Money grouping stays en-US with Latin digits.** The country row drives the currency code, label and minor units; separators follow the display locale (English now). The design rule keeps all figures in Azeret Mono with Latin digits, so `1,250,000.00 TRY` is right for the English UI even though the market default locale is tr-TR. The "Currency" row drops the duplicate when code and label match (`TRY`, not `TRY · TRY`)
+- **Unknown market codes are soft 404s with `noindex`.** With Cache Components the shell streams (status fixed at 200) before the request-time market lookup, so `notFound()` renders the branded not-found page with a `robots noindex` meta but HTTP 200 — documented Next 16 behaviour (`loading.md#status-codes`). A hard 404 would need a Proxy slug check; tracked for Phase 8 if SEO requires it
+- seed additions beyond the prototype: D-1050 (exchange, Vanak) and D-1051 (full-deposit rent, Aghdasieh) as agreed; Sarv Estates owns D-1044, D-1022 and D-1014
+- `openapi.json` is generated and committed as the Phase 9 Java artifact; nothing in the runtime reads it yet
+
+**Gate — `bun run verify`**
+
+- turbo: 23 tasks successful, 0 failed (typecheck 8, lint 8, test 3, build 2, e2e 2)
+- unit / integration: 38 tests — contracts 22 (money 5, deal price 10, schemas + OpenAPI 7), core 12 (6 pure market-resolution cases + 6 repository integration cases against the seeded database), ui 4 (tokens contrast)
+- e2e: 11 specs — client 8 (redirect `/` → `/ir` with seeded rows, tokens + Archivo, picker switches to `/tr` with `1,250,000.00 TRY`, empty state and remember cookie holding on the next `/`, keyboard operation, picker inside the mobile menu at 390, unknown code shows not-found with noindex, `/style` sections, 390 px no scroll), dashboard 3 (unchanged)
+- screenshots (production build, full page, no console errors, no overflow): `docs/screens/phase-2/ir-1440.png`, `ir-390.png`, `tr-1440.png`, `tr-390.png`, `not-found-1440.png`
+- visual review at 1440 and 390 fixed: dev jargon in hero/footer copy ("read from Postgres", "market-switch fixture"), the duplicate `TRY · TRY` currency row, and 404 copy that referred to a picker not present on that page
+
+**Not built yet**
+
+- `/[country]/search` with live filters and the map (Phase 3); property page and agency page (Phase 3); models and the 3D stage (Phase 4); dashboard auth, inventory, editor (Phase 5)

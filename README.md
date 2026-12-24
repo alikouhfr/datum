@@ -2,7 +2,7 @@
 
 A real-estate marketplace that starts in Tehran: a public client app, an agency dashboard and a platform admin layer. Two Next.js 16 apps on one Postgres, with a Java-service seam planned behind repository ports.
 
-Status: **Phase 1 — System** complete: tokens, fonts and components live in `@datum/ui`, the client shell runs at `:3100/` and the system sheet at `:3100/style`. The ten-phase plan is in `docs/proposal/02-phases.md`; the phase log is `docs/QA.md`.
+Status: **Phase 2 — Market & data** complete: Postgres holds the seeded inventory, `/` resolves the market, the market picker switches Iran/Türkiye, and the market home reads real rows. Client `:3100/` · system sheet `:3100/style`. The ten-phase plan is in `docs/proposal/02-phases.md`; the phase log is `docs/QA.md`.
 
 ## Layout
 
@@ -34,9 +34,14 @@ docs/QA.md              what was verified, phase by phase
 createdb -h localhost -p 5432 -U admin datum     # once
 cp .env.example .env                              # then set AUTH_SECRET
 bun install
+bun run db:generate                               # Prisma client into packages/db/src/generated
+bun run db:migrate                                # apply prisma/migrations (init)
+bun run db:seed                                   # IR + TR markets, 14 listings, 2 agencies
 bun run db:ping
 bun run dev                                       # client :3100 · dashboard :3101
 ```
+
+`bun run db:seed` is idempotent: it wipes and reinserts the seed set. The seed clock is 23 Dec 2025, matching the prototype.
 
 The prototype is static and separate: `cd docs/proposal/prototype && python3 -m http.server 4173` then open `http://localhost:4173/`.
 

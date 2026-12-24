@@ -19,6 +19,7 @@
       "dependencies": {
         "@datum/contracts": "workspace:*",
         "@datum/core": "workspace:*",
+        "@datum/db": "workspace:*",
         "@datum/maps": "workspace:*",
         "@datum/ui": "workspace:*",
         "@datum/viewer": "workspace:*",
@@ -77,6 +78,9 @@
     "packages/contracts": {
       "name": "@datum/contracts",
       "version": "0.0.0",
+      "dependencies": {
+        "zod": "^4.6.7",
+      },
       "devDependencies": {
         "@datum/config": "workspace:*",
       },
@@ -84,8 +88,13 @@
     "packages/core": {
       "name": "@datum/core",
       "version": "0.0.0",
+      "dependencies": {
+        "@datum/contracts": "workspace:*",
+        "@datum/db": "workspace:*",
+      },
       "devDependencies": {
         "@datum/config": "workspace:*",
+        "dotenv": "^18.0.10",
       },
     },
     "packages/db": {
@@ -114,6 +123,7 @@
       "name": "@datum/ui",
       "version": "0.0.0",
       "dependencies": {
+        "@datum/contracts": "workspace:*",
         "@tabler/icons-react": "^3.61.0",
       },
       "devDependencies": {

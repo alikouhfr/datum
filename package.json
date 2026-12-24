@@ -19,7 +19,10 @@
     "verify": "turbo run typecheck lint test build e2e",
     "db:ping": "bun run packages/db/src/ping.ts",
     "db:validate": "bun run --filter @datum/db validate",
-    "db:generate": "bun run --filter @datum/db generate"
+    "db:generate": "bun run --filter @datum/db generate",
+    "db:migrate": "bun run --filter @datum/db migrate",
+    "db:deploy": "bun run --filter @datum/db deploy",
+    "db:seed": "bun run --filter @datum/db seed"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

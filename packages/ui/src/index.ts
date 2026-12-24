@@ -48,7 +48,12 @@ export { DealPrice } from "./components/DealPrice";
 export type { DealPriceProps } from "./components/DealPrice";
 export { cn } from "./lib/cn";
 export type { ClassValue } from "./lib/cn";
-export { formatMoney } from "./lib/money";
-export type { MoneyInput } from "./lib/money";
-export { dealPriceLines } from "./lib/deal-price";
-export type { DealPriceInput, DealPriceLines, DealType, MoneySpec } from "./lib/deal-price";
+export { compactDealPriceLines, dealPriceLines, formatMoney } from "@datum/contracts";
+export type {
+  CompactDealPriceLines,
+  DealPriceInput,
+  DealPriceLines,
+  DealType,
+  MoneyInput,
+  MoneySpec,
+} from "@datum/contracts";
