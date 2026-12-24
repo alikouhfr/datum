@@ -18,6 +18,7 @@ export type MapViewProps = {
   selectedRef?: string | null;
   metro?: MetroPoint | null;
   onSelectPin?: (ref: string) => void;
+  onPick?: (point: { lng: number; lat: number }) => void;
   fitPins?: boolean;
   singleZoom?: number;
   ariaLabel: string;

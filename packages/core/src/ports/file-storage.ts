@@ -21,6 +21,7 @@ export type FileStorage = {
   put: (key: string, data: Uint8Array, contentType: string) => Promise<StoredFile>;
   get: (key: string) => Promise<StoredFileContent | null>;
   size: (key: string) => Promise<number | null>;
+  remove: (key: string) => Promise<void>;
   signRead: (key: string, ttlSeconds?: number) => SignedReadUrl;
   verifyRead: (key: string, exp: string | null, sig: string | null) => boolean;
 };

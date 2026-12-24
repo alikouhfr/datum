@@ -17,6 +17,7 @@ export const MapCanvas = ({
   selectedRef = null,
   metro = null,
   onSelectPin,
+  onPick,
   fitPins = true,
   singleZoom = 14,
   ariaLabel,
@@ -29,6 +30,7 @@ export const MapCanvas = ({
   const markersRef = useRef<Map<string, Marker>>(new Map());
   const metroRef = useRef<Marker | null>(null);
   const onSelectRef = useRef(onSelectPin);
+  const onPickRef = useRef(onPick);
   const pinsRef = useRef(pins);
   const [state, setState] = useState<MapState>("loading");
 
@@ -36,6 +38,9 @@ export const MapCanvas = ({
   useEffect(() => {
     onSelectRef.current = onSelectPin;
   }, [onSelectPin]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
   pinsRef.current = pins;
 
   const pinSignature = pins
@@ -70,6 +75,9 @@ export const MapCanvas = ({
           fadeDuration: 100,
         });
         mapRef.current = map;
+        map.on("click", (event) => {
+          onPickRef.current?.({ lng: event.lngLat.lng, lat: event.lngLat.lat });
+        });
 
         let degraded = false;
         const degrade = (): void => {

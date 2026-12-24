@@ -1,5 +1,6 @@
 # generated: copied from node_modules/maplibre-gl/dist by scripts/sync-maplibre-worker.mjs
 apps/client/public/maplibre/
+apps/dashboard/public/maplibre/
 # generated: copied from node_modules/three by scripts/sync-viewer-assets.mjs (draco + basis decoders)
 apps/client/public/viewer-assets/
 # model pipeline output (processed GLBs, poster, stills); fixtures/ itself is committed

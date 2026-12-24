@@ -36,3 +36,18 @@ export { majorToMinorText, minorToMajorText } from "./price-input";
 export { compactDealPriceLines, dealPriceLines } from "./deal-price";
 export type { CompactDealPriceLines, DealPriceInput, DealPriceLines, MoneySpec } from "./deal-price";
 export { buildOpenApiDocument } from "./openapi-document";
+export {
+  inventoryFilterSchema,
+  listingBasicsInputSchema,
+  listingLocationInputSchema,
+  listingPricingInputSchema,
+  listingSpecsInputSchema,
+  parseInventoryFilters,
+} from "./listing-editor";
+export type {
+  InventoryFilters,
+  ListingBasicsInput,
+  ListingLocationInput,
+  ListingPricingInput,
+  ListingSpecsInput,
+} from "./listing-editor";

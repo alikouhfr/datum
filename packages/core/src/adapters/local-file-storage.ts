@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { dirname, extname, resolve, sep } from "node:path";
 import type { FileStorage, SignedReadUrl, StoredFileContent } from "../ports/file-storage";
 import type { StoredFile } from "../ports/file-storage";
@@ -75,6 +75,14 @@ export const createLocalFileStorage = ({
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
         throw error;
+      }
+    },
+
+    remove: async (key): Promise<void> => {
+      try {
+        await unlink(filePathFor(key));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
       }
     },
 

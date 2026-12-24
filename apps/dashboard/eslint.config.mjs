@@ -7,6 +7,10 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   datumRules,
+  {
+    files: ["src/types/next-auth.d.ts"],
+    rules: { "@typescript-eslint/consistent-type-definitions": "off" },
+  },
   globalIgnores([
     ".next/**",
     "out/**",
@@ -14,6 +18,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    "public/maplibre/**",
   ]),
 ]);
 

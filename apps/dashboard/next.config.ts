@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   transpilePackages: [
     "@datum/contracts",
     "@datum/core",
+    "@datum/db",
     "@datum/maps",
     "@datum/ui",
     "@datum/viewer",

@@ -1,8 +1,12 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDb } from "@datum/db";
 import type { Db } from "@datum/db";
+import { createLocalFileStorage } from "./adapters/local-file-storage";
 import { createCore } from "./core";
 import type { Core } from "./core";
 
@@ -242,5 +246,254 @@ describe.skipIf(!databaseUrl)("prisma repositories against the seeded database",
     const turkiye = await core.country.getMarket("tr");
     if (!turkiye) throw new Error("seed missing");
     expect(await core.property.getModelStage(turkiye.id, "D-1042")).toBeNull();
+  });
+
+  it("reads the agency workspace identity, nav counts and overview from the agency scope", async () => {
+    const daneshvar = await core.agency.findBySlug("daneshvar-properties");
+    if (!daneshvar) throw new Error("agency missing");
+    const identity = await core.workspace.identity(daneshvar.id);
+    expect(identity).toMatchObject({
+      agencyName: "Daneshvar Properties",
+      cityName: "Tehran",
+      countryCode: "ir",
+      currency: "IRT",
+      currencyLabel: "Toman",
+      currencyMinorUnits: 0,
+      agentCount: 4,
+    });
+    expect(identity?.enabledDealTypes).toContain("EXCHANGE");
+
+    const nav = await core.workspace.navCounts(daneshvar.id);
+    expect(nav.inventory).toBe(11);
+    expect(nav.modelQueue).toBeGreaterThanOrEqual(1);
+
+    const overview = await core.workspace.overview(daneshvar.id);
+    expect(overview.figures).toMatchObject({ liveListings: 9, totalListings: 11, draftListings: 2 });
+    expect(overview.figures.views7d).toBeGreaterThan(0);
+    expect(overview.figures.statsThrough).toBeInstanceOf(Date);
+    expect(overview.figures.modelReady).toBeGreaterThanOrEqual(5);
+    expect(overview.byDistrict.length).toBeGreaterThan(0);
+    expect(overview.needsAttention.length).toBeGreaterThan(0);
+    expect(overview.needsAttention.every((item) => item.reason.length > 0)).toBe(true);
+    expect(overview.modelQueue.some((item) => item.ref === "D-1046" && item.status === "PROCESSING")).toBe(true);
+
+    const sarv = await core.agency.findBySlug("sarv-estates");
+    if (!sarv) throw new Error("sarv missing");
+    const sarvNav = await core.workspace.navCounts(sarv.id);
+    expect(sarvNav.inventory).toBe(3);
+  });
+
+  it("scopes inventory and editor records to the signed-in agency", async () => {
+    const daneshvar = await core.agency.findBySlug("daneshvar-properties");
+    const sarv = await core.agency.findBySlug("sarv-estates");
+    const iran = await iranMarket();
+    if (!daneshvar || !sarv) throw new Error("agencies missing");
+
+    const inventory = await core.workspace.inventory(daneshvar.id, {});
+    expect(inventory.rows).toHaveLength(11);
+    expect(inventory.counts).toEqual({ all: 11, draft: 2, published: 9, archived: 0 });
+    expect(inventory.rows.every((row) => row.views7d >= 0)).toBe(true);
+
+    const filtered = await core.workspace.inventory(daneshvar.id, { q: "Sarv-e Gharbi", district: "district-2", deal: "SALE" });
+    expect(filtered.rows.map((row) => row.ref)).toEqual(["D-1042"]);
+
+    const sarvinventory = await core.workspace.inventory(sarv.id, {});
+    expect(sarvinventory.rows.map((row) => row.ref).sort()).toEqual(["D-1014", "D-1022", "D-1044"]);
+
+    const draft = await core.workspace.editor(daneshvar.id, "d-1048");
+    expect(draft).toMatchObject({ ref: "D-1048", status: "DRAFT" });
+    expect(await core.workspace.editor(sarv.id, "D-1048")).toBeNull();
+    expect(await core.workspace.editor(daneshvar.id, "D-9999")).toBeNull();
+
+    const districts = await core.workspace.districts(iran.id);
+    expect(districts.length).toBe(22);
+  });
+
+  it("creates a draft, saves every step, enforces publish rules, stores a photo and publishes", async () => {
+    const daneshvar = await core.agency.findBySlug("daneshvar-properties");
+    const iran = await iranMarket();
+    if (!daneshvar) throw new Error("agency missing");
+    const mina = await db.user.findFirstOrThrow({ where: { email: "mina@daneshvar.example" } });
+    const districts = await core.workspace.districts(iran.id);
+    const district = districts[0];
+    if (!district) throw new Error("district missing");
+
+    const storageRoot = await mkdtemp(join(tmpdir(), "datum-core-media-"));
+    const storage = createLocalFileStorage({ root: storageRoot, secret: "test-secret" });
+    const workspaceCore = createCore(db, { storage });
+
+    const created = await workspaceCore.workspace.createDraft(daneshvar.id, mina.id, {
+      streetAddress: "No. 21, Test Lane",
+      neighborhood: "Saadat Abad",
+      unitLabel: undefined,
+      postalCode: undefined,
+      dealType: "RENT",
+      districtId: district.id,
+      areaM2: 120,
+      bedrooms: 2,
+      bathrooms: 1,
+    });
+    expect(created.ref).toMatch(/^D-\d{4}$/);
+
+    try {
+      let record = await workspaceCore.workspace.editor(daneshvar.id, created.ref);
+      expect(record).toMatchObject({
+        ref: created.ref,
+        status: "DRAFT",
+        dealType: "RENT",
+        currency: "IRT",
+        streetAddress: "No. 21, Test Lane",
+        districtId: district.id,
+      });
+
+      expect(
+        await workspaceCore.workspace.saveBasics(daneshvar.id, created.ref, {
+          streetAddress: "No. 21, Test Lane, Unit 2",
+          neighborhood: undefined,
+          unitLabel: "Unit 2",
+          postalCode: undefined,
+          dealType: "RENT",
+        }),
+      ).toBe(true);
+      expect(
+        await workspaceCore.workspace.saveLocation(daneshvar.id, created.ref, {
+          districtId: district.id,
+          latitude: 35.7672,
+          longitude: 51.3735,
+          pinAccuracy: "EXACT",
+          metroName: "Sarv",
+          metroWalkMin: 6,
+          metroDistanceM: 480,
+        }),
+      ).toBe(true);
+      expect(
+        await workspaceCore.workspace.saveSpecs(daneshvar.id, created.ref, {
+          areaM2: 120,
+          bedrooms: 2,
+          bathrooms: 1,
+          floor: 2,
+          floorsTotal: 5,
+          builtYear: 2018,
+          parking: 1,
+          storage: 1,
+          facing: "South",
+        }),
+      ).toBe(true);
+
+      // Full deposit (no monthly rent) saves; price per m² stays null for a rent.
+      expect(
+        await workspaceCore.workspace.savePricing(daneshvar.id, created.ref, {
+          dealType: "RENT",
+          priceAmount: null,
+          depositAmount: "500000000",
+          rentAmount: "0",
+          serviceChargeAmount: "1200000",
+          exchangeNote: null,
+        }),
+      ).toBe(true);
+      record = await workspaceCore.workspace.editor(daneshvar.id, created.ref);
+      expect(record).toMatchObject({
+        depositAmount: 500_000_000n,
+        rentAmount: null,
+        priceAmount: null,
+        pricePerM2Amount: null,
+        serviceChargeAmount: 1_200_000n,
+      });
+
+      // Sale pricing derives the per-m² figure from the price and the area; the deal type
+      // is saved on the Basics step first.
+      await workspaceCore.workspace.saveBasics(daneshvar.id, created.ref, {
+        streetAddress: "No. 21, Test Lane, Unit 2",
+        neighborhood: undefined,
+        unitLabel: "Unit 2",
+        postalCode: undefined,
+        dealType: "SALE",
+      });
+      expect(
+        await workspaceCore.workspace.savePricing(daneshvar.id, created.ref, {
+          dealType: "SALE",
+          priceAmount: String(17_800_000_000),
+          depositAmount: "500000000",
+          rentAmount: null,
+          serviceChargeAmount: null,
+          exchangeNote: "ignored",
+        }),
+      ).toBe(true);
+      record = await workspaceCore.workspace.editor(daneshvar.id, created.ref);
+      expect(record).toMatchObject({
+        dealType: "SALE",
+        priceAmount: 17_800_000_000n,
+        depositAmount: null,
+        exchangeNote: null,
+      });
+      expect(record?.pricePerM2Amount).toBe(BigInt(Math.round(17_800_000_000 / 120)));
+
+      // Back to rent for the publish flow; publishing without a photo is refused.
+      await workspaceCore.workspace.saveBasics(daneshvar.id, created.ref, {
+        streetAddress: "No. 21, Test Lane, Unit 2",
+        neighborhood: undefined,
+        unitLabel: "Unit 2",
+        postalCode: undefined,
+        dealType: "RENT",
+      });
+      await workspaceCore.workspace.savePricing(daneshvar.id, created.ref, {
+        dealType: "RENT",
+        priceAmount: null,
+        depositAmount: "500000000",
+        rentAmount: null,
+        serviceChargeAmount: null,
+        exchangeNote: null,
+      });
+      const blocked = await workspaceCore.workspace.publish(daneshvar.id, created.ref);
+      expect(blocked.ok).toBe(false);
+      expect(blocked.checks.filter((check) => !check.ok).map((check) => check.key)).toEqual(["media"]);
+
+      const photoBytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
+      const uploaded = await workspaceCore.workspace.addMedia(daneshvar.id, created.ref, {
+        kind: "PHOTO",
+        fileName: "front.png",
+        mimeType: "image/png",
+        alt: "Front facade",
+        data: photoBytes,
+      });
+      expect(uploaded.ok).toBe(true);
+      if (!uploaded.ok) throw new Error("upload failed");
+      expect(uploaded.media.storageKey).toMatch(new RegExp(`^media/${created.ref}/`));
+      expect(await storage.get(uploaded.media.storageKey)).toMatchObject({ contentType: "image/png" });
+
+      // Another agency cannot upload to or publish this listing.
+      const sarv = await core.agency.findBySlug("sarv-estates");
+      if (sarv) {
+        const foreign = await workspaceCore.workspace.addMedia(sarv.id, created.ref, {
+          kind: "PHOTO",
+          fileName: "x.png",
+          mimeType: "image/png",
+          alt: null,
+          data: photoBytes,
+        });
+        expect(foreign.ok).toBe(false);
+        expect((await workspaceCore.workspace.publish(sarv.id, created.ref)).notFound).toBe(true);
+      }
+
+      const published = await workspaceCore.workspace.publish(daneshvar.id, created.ref);
+      expect(published.ok).toBe(true);
+      record = await workspaceCore.workspace.editor(daneshvar.id, created.ref);
+      expect(record).toMatchObject({ status: "PUBLISHED" });
+      expect(record?.publishedAt).toBeInstanceOf(Date);
+      expect(record?.version).toBe(1);
+
+      expect(await workspaceCore.workspace.removeMedia(daneshvar.id, created.ref, uploaded.media.id)).toBe(true);
+      expect(await storage.get(uploaded.media.storageKey)).toBeNull();
+    } finally {
+      await db.property.deleteMany({ where: { ref: created.ref } });
+      await rm(storageRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("verifies seeded agency credentials against the bcrypt hash", async () => {
+    const user = await core.account.verifyCredentials("Nima@Daneshvar.example", "datum-demo-2025");
+    expect(user).toMatchObject({ name: "Nima Daneshvar", role: "AGENCY_ADMIN", agencyName: "Daneshvar Properties" });
+    expect(await core.account.verifyCredentials("nima@daneshvar.example", "wrong-password")).toBeNull();
+    expect(await core.account.verifyCredentials("nobody@daneshvar.example", "datum-demo-2025")).toBeNull();
   });
 });

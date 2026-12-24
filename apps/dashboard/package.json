@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --port 3101",
-    "build": "next build",
+    "dev": "bun ../../scripts/sync-maplibre-worker.mjs && next dev --port 3101",
+    "build": "bun ../../scripts/sync-maplibre-worker.mjs && next build",
     "start": "next start --port 3101",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
@@ -13,13 +13,17 @@
   "dependencies": {
     "@datum/contracts": "workspace:*",
     "@datum/core": "workspace:*",
+    "@datum/db": "workspace:*",
     "@datum/maps": "workspace:*",
     "@datum/ui": "workspace:*",
     "@datum/viewer": "workspace:*",
     "@tabler/icons-react": "^3.61.0",
+    "bcryptjs": "^3.0.3",
     "next": "16.5.3",
+    "next-auth": "5.0.0-beta.32",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@datum/config": "workspace:*",

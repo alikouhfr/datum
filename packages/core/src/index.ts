@@ -3,7 +3,39 @@ export type { LocalFileStorageOptions } from "./adapters/local-file-storage";
 export { createInlineJobQueue } from "./adapters/inline-job-queue";
 export type { JobHandlers } from "./adapters/inline-job-queue";
 export { createCore } from "./core";
-export type { Core } from "./core";
+export type { Core, CoreOptions } from "./core";
+export { createPrismaAccountRepository } from "./repositories/prisma-account-repository";
+export { createPrismaWorkspaceRepository } from "./repositories/prisma-workspace-repository";
+export { createAccountService } from "./services/account-service";
+export type { AccountService } from "./services/account-service";
+export { createWorkspaceService, MEDIA_MAX_BYTES } from "./services/workspace-service";
+export type {
+  CreateDraftInput,
+  MediaUpload,
+  MediaUploadResult,
+  PublishResult,
+  WorkspaceService,
+} from "./services/workspace-service";
+export { evaluatePublishReadiness } from "./services/publishChecks";
+export type { PublishCandidate, PublishCheck } from "./services/publishChecks";
+export type { AccountRepository, AuthUser, AuthUserRecord } from "./ports/account-repository";
+export type {
+  AttentionItem,
+  CreateListingInput,
+  DistrictCount,
+  EditorMedia,
+  InventoryCounts,
+  InventoryResult,
+  InventoryRow,
+  ListingEditorRecord,
+  MediaCreateInput,
+  ModelQueueItem,
+  OverviewData,
+  OverviewFigureData,
+  WorkspaceIdentity,
+  WorkspaceNavCounts,
+  WorkspaceRepository,
+} from "./ports/workspace-repository";
 export { createPrismaAgencyRepository } from "./repositories/prisma-agency-repository";
 export { createPrismaCountryRepository } from "./repositories/prisma-country-repository";
 export { createPrismaInquiryRepository } from "./repositories/prisma-inquiry-repository";

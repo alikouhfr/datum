@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@datum/contracts": "workspace:*",
-    "@datum/db": "workspace:*"
+    "@datum/db": "workspace:*",
+    "bcryptjs": "^3.0.3"
   },
   "devDependencies": {
     "@datum/config": "workspace:*",

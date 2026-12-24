@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import bcrypt from "bcryptjs";
 import { config } from "dotenv";
 import { createDb } from "./index";
 
@@ -251,6 +252,10 @@ const main = async () => {
     { key: "kaveh", name: "Kaveh Sadeghi", email: "kaveh@sarvestates.example", role: "AGENT", agencyId: sarv.id },
     { key: "neda", name: "Neda Farahani", email: "neda@sarvestates.example", role: "AGENT", agencyId: sarv.id },
   ];
+  // Every seeded agency account signs in to the dashboard with this password (see README/QA).
+  // Override with DATUM_SEED_PASSWORD before seeding if a different hash is wanted.
+  const seedPassword = process.env["DATUM_SEED_PASSWORD"] ?? "datum-demo-2025";
+  const passwordHash = await bcrypt.hash(seedPassword, 10);
   const users = await Promise.all(
     userSeeds.map((user) =>
       db.user.create({
@@ -261,6 +266,7 @@ const main = async () => {
           agencyId: user.agencyId,
           locale: "fa-IR",
           phone: null,
+          passwordHash,
         },
       }),
     ),
