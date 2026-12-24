@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import Link from "next/link";
+import { getMarketByCode } from "@/shared/lib/markets";
+import { ogImages } from "@/shared/lib/seo";
 import { compareRefsSchema, dealPriceLines } from "@datum/contracts";
 import { Tag, buttonClass } from "@datum/ui";
 import { MarketFooter } from "../_components/MarketFooter";
@@ -8,6 +11,20 @@ import { getCore } from "@/shared/lib/core";
 import { loadSearchData } from "../search/_lib/searchData";
 
 export const instant = false;
+
+export const generateMetadata = async ({ params }: PageProps<"/[country]/compare">): Promise<Metadata> => {
+  const { country } = await params;
+  const market = await getMarketByCode(country);
+  if (!market) return {};
+  const title = `Compare listings in ${market.name}`;
+  const description = "Compare up to four listings side by side: price, area, layout, floor, model and agency. The link carries the comparison.";
+  return {
+    title,
+    description,
+    alternates: { canonical: `/${market.code}/compare` },
+    openGraph: { title, description, images: ogImages({ country: market.code }) },
+  };
+};
 
 const first = (value: string | string[] | undefined): string => (Array.isArray(value) ? (value[0] ?? "") : (value ?? ""));
 

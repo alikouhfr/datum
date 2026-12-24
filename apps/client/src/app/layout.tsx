@@ -3,7 +3,8 @@ import { fontData, fontFa, fontUi } from "@datum/ui/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Datum — client", template: "%s · Datum" },
+  metadataBase: new URL(process.env["NEXT_PUBLIC_SITE_URL"] ?? "http://localhost:3100"),
+  title: { default: "Datum — measured property", template: "%s · Datum" },
   description: "Datum client app: measured listings, a model you can cut by floor, and the pin at the entrance.",
 };
 

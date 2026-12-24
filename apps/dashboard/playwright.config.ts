@@ -8,6 +8,9 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"]],
+  // Server-action steps redirect and re-render; under full verify load a 5 s default on
+  // assertions was occasionally too tight for the editor steps.
+  expect: { timeout: 10_000 },
   use: {
     baseURL: `http://localhost:${port}`,
     channel: "chrome",

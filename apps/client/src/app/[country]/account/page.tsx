@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import Link from "next/link";
 import { MarketFooter } from "../_components/MarketFooter";
@@ -12,6 +13,12 @@ import { OtpRequestForm } from "./_components/OtpRequestForm";
 import { OtpVerifyForm } from "./_components/OtpVerifyForm";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Your account",
+  description: "Saved listings, saved searches and inquiry history on Datum.",
+  robots: { index: false, follow: false },
+};
 
 const first = (value: string | string[] | undefined): string => (Array.isArray(value) ? (value[0] ?? "") : (value ?? ""));
 

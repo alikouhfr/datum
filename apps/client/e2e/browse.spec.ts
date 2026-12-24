@@ -124,7 +124,7 @@ test("the agency page lists its published listings; draft and unknown addresses 
 
   await page.goto("/ir/property/D-1048");
   await expect(page.getByRole("heading", { level: 1, name: "This listing is not available" })).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
 
   await page.goto("/ir/agency/missing-agency");
   await expect(page.getByRole("heading", { level: 1, name: "This agency is not listed in this market" })).toBeVisible();

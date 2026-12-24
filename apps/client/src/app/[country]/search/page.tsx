@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import NextLink from "next/link";
+import { getMarketByCode } from "@/shared/lib/markets";
+import { ogImages } from "@/shared/lib/seo";
 import { EmptyState, buttonClass } from "@datum/ui";
 import { MarketFooter } from "../_components/MarketFooter";
 import { MarketHeader } from "../_components/MarketHeader";
@@ -10,6 +13,21 @@ import { SearchExplorer } from "./_components/SearchExplorer";
 import { loadSearchData } from "./_lib/searchData";
 
 export const instant = false;
+
+export const generateMetadata = async ({ params }: PageProps<"/[country]/search">): Promise<Metadata> => {
+  const { country } = await params;
+  const market = await getMarketByCode(country);
+  if (!market) return {};
+  const title = `Search property in ${market.name}`;
+  const description = `Filter ${market.name} listings by deal type, district, area, price and 3D model, with the results and the map in step.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/${market.code}/search` },
+    openGraph: { title, description, images: ogImages({ country: market.code }) },
+    twitter: { card: "summary_large_image", title, description, images: [ogImages({ country: market.code })[0]?.url ?? ""] },
+  };
+};
 
 const Page = async ({ params, searchParams }: PageProps<"/[country]/search">): Promise<ReactElement> => {
   const [{ country }, raw] = await Promise.all([params, searchParams]);

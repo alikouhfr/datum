@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
 import type { ReactElement } from "react";
+import { getCore } from "@/shared/lib/core";
+import { getMarketByCode } from "@/shared/lib/markets";
+import { dealLabel, ogImages, siteUrl } from "@/shared/lib/seo";
 import { MarketFooter } from "../../_components/MarketFooter";
 import { MarketHeader } from "../../_components/MarketHeader";
 import { AgencyBlock } from "./_components/AgencyBlock";
@@ -12,6 +16,23 @@ import { PropertyStage } from "./_components/PropertyStage";
 import { loadPropertyData } from "./_lib/propertyData";
 
 export const instant = false;
+
+export const generateMetadata = async ({ params }: PageProps<"/[country]/property/[ref]">): Promise<Metadata> => {
+  const { country, ref } = await params;
+  const market = await getMarketByCode(country);
+  const card = market ? await getCore().property.getByRef(market.id, ref) : null;
+  if (!market || !card || card.status !== "PUBLISHED") return { title: "Listing not found", robots: { index: false, follow: false } };
+  const title = `${card.streetAddress}, ${card.neighborhood ?? card.districtName}`;
+  const description = `${dealLabel(card.dealType)} · ${card.areaM2} m² · ${card.bedrooms} bed · ${card.bathrooms} bath · ${card.districtName}, ${market.name} · ${card.agencyName}`;
+  const images = ogImages({ country: market.code, ref: card.ref });
+  return {
+    title,
+    description,
+    alternates: { canonical: `/${market.code}/property/${card.ref}` },
+    openGraph: { title, description, type: "website", url: `${siteUrl()}/${market.code}/property/${card.ref}`, images },
+    twitter: { card: "summary_large_image", title, description, images: [images[0]?.url ?? ""] },
+  };
+};
 
 const Page = async ({ params }: PageProps<"/[country]/property/[ref]">): Promise<ReactElement> => {
   const { country, ref } = await params;

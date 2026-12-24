@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import NextLink from "next/link";
+import { getCore } from "@/shared/lib/core";
+import { getMarketByCode, listMarkets } from "@/shared/lib/markets";
+import { ogImages, siteUrl } from "@/shared/lib/seo";
 import { EmptyState, buttonClass } from "@datum/ui";
 import { ListingLedger } from "@/features/listings";
 import { MarketFooter } from "./_components/MarketFooter";
@@ -10,6 +14,22 @@ import { MarketRecordPanel } from "./_components/MarketRecordPanel";
 import { loadHomeData } from "./_lib/homeData";
 
 export const instant = false;
+
+export const generateMetadata = async ({ params }: PageProps<"/[country]">): Promise<Metadata> => {
+  const { country } = await params;
+  const market = await getMarketByCode(country);
+  if (!market) return {};
+  const counts = await getCore().property.counts(market.id);
+  const title = `Property in ${market.name}`;
+  const description = `${counts.published} published listings in ${market.name}, priced in ${market.currencyLabel}: measured areas, cut-by-floor 3D models and entrance pins.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/${market.code}` },
+    openGraph: { title, description, url: `${siteUrl()}/${market.code}`, type: "website", images: ogImages({ country: market.code }) },
+    twitter: { card: "summary_large_image", title, description, images: [ogImages({ country: market.code })[0]?.url ?? ""] },
+  };
+};
 
 const Page = async ({ params }: PageProps<"/[country]">): Promise<ReactElement> => {
   const { country } = await params;

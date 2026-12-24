@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import NextLink from "next/link";
 import { Brand, buttonClass } from "@datum/ui";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false, follow: false },
+};
 
 const NotFound = () => (
   <main className="page flex min-h-svh flex-1 flex-col justify-center py-16">

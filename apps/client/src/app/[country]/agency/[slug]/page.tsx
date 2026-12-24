@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import NextLink from "next/link";
+import { getCore } from "@/shared/lib/core";
+import { getMarketByCode } from "@/shared/lib/markets";
+import { ogImages } from "@/shared/lib/seo";
 import { EmptyState, buttonClass } from "@datum/ui";
 import { ListingLedger } from "@/features/listings";
 import { MarketFooter } from "../../_components/MarketFooter";
@@ -8,6 +12,23 @@ import { AgencyHeader } from "./_components/AgencyHeader";
 import { loadAgencyData } from "./_lib/agencyData";
 
 export const instant = false;
+
+export const generateMetadata = async ({ params }: PageProps<"/[country]/agency/[slug]">): Promise<Metadata> => {
+  const { country, slug } = await params;
+  const market = await getMarketByCode(country);
+  const agency = await getCore().agency.findBySlug(slug);
+  if (!market || !agency || agency.countryId !== market.id) return { title: "Agency not found", robots: { index: false, follow: false } };
+  const title = `${agency.name} — estate agency in ${market.name}`;
+  const description = `${agency.name}${agency.status === "VERIFIED" ? ", verified" : ""} on Datum: published listings in ${market.name}, measured and model-ready.`;
+  const images = ogImages({ country: market.code, agency: agency.slug });
+  return {
+    title,
+    description,
+    alternates: { canonical: `/${market.code}/agency/${agency.slug}` },
+    openGraph: { title, description, images },
+    twitter: { card: "summary_large_image", title, description, images: [images[0]?.url ?? ""] },
+  };
+};
 
 const Page = async ({ params }: PageProps<"/[country]/agency/[slug]">): Promise<ReactElement> => {
   const { country, slug } = await params;
