@@ -1,8 +1,14 @@
 "use server";
 
+import { headers } from "next/headers";
 import { inquiryInputSchema } from "@datum/contracts";
+import { createRateLimiter } from "@datum/core";
+import type { RateLimiter } from "@datum/core";
 import { getCore } from "@/shared/lib/core";
 import type { InquiryFieldErrors, InquiryFormState } from "./inquiryAction.types";
+
+const limitStore = globalThis as typeof globalThis & { __datumInquiryLimiter?: RateLimiter };
+const limiter = (limitStore.__datumInquiryLimiter ??= createRateLimiter({ windowMs: 10 * 60_000, max: 4 }));
 
 type FieldKey = keyof InquiryFieldErrors;
 
@@ -34,6 +40,13 @@ export const submitInquiry = async (_prev: InquiryFormState, formData: FormData)
   });
   if (!parsed.success) {
     return { status: "error", fieldErrors: fieldErrorsFrom(parsed.error.issues) };
+  }
+
+  // 4 attempts per IP + phone in a sliding 10-minute window (in-process; Phase 8 adds a shared edge limit).
+  const forwarded = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const key = `${forwarded}:${parsed.data.phone.replace(/[\s-]/g, "")}`;
+  if (!limiter.take(key)) {
+    return { status: "error", message: "Too many inquiries from this number. Try again in about ten minutes." };
   }
 
   const core = getCore();

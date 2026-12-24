@@ -54,7 +54,13 @@ export type { AgencyService } from "./services/agency-service";
 export { createCountryService, FALLBACK_MARKET_CODE, resolveMarketCode } from "./services/country-service";
 export type { CountryService, MarketResolutionInput } from "./services/country-service";
 export { createInquiryService } from "./services/inquiry-service";
-export type { InquiryService, InquirySubmitInput } from "./services/inquiry-service";
+export type { InquiryInbox, InquiryService, InquirySubmitInput } from "./services/inquiry-service";
+export { createRateLimiter } from "./services/rateLimit";
+export { createDevSmsProvider } from "./adapters/dev-sms-provider";
+export type { DevSmsProviderOptions } from "./adapters/dev-sms-provider";
+export { createClientAccountService } from "./services/client-account-service";
+export type { ClientAccountService, ClientAccountServiceOptions } from "./services/client-account-service";
+export type { RateLimiter, RateLimiterOptions } from "./services/rateLimit";
 export { createPropertyService } from "./services/property-service";
 export type { PropertySearchResult, PropertyService } from "./services/property-service";
 export { sortPropertyCards } from "./services/propertySort";
@@ -79,7 +85,20 @@ export type { FileStorage, SignedReadUrl, StoredFile, StoredFileContent } from "
 export type { JobHandler, JobName, JobPayload, JobQueue, QueuedJob } from "./ports/job-queue";
 export type { AgencyRecord, AgencyRepository } from "./ports/agency-repository";
 export type { CountryRepository, Market } from "./ports/country-repository";
-export type { InquiryCreateInput, InquiryRepository } from "./ports/inquiry-repository";
+export type {
+  InquiryCreateInput,
+  InquiryInboxCounts,
+  InquiryInboxRow,
+  InquiryRepository,
+} from "./ports/inquiry-repository";
+export type { SmsProvider } from "./ports/sms-provider";
+export type {
+  ClientAccountRepository,
+  ClientInquiryRow,
+  ClientOtpRecord,
+  ClientUser,
+  SavedSearchRow,
+} from "./ports/client-account-repository";
 export type {
   CountryInventoryCounts,
   DistrictOption,

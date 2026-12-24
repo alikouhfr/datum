@@ -1,14 +1,18 @@
 import type { Db } from "@datum/db";
+import { createDevSmsProvider } from "./adapters/dev-sms-provider";
 import type { AccountRepository } from "./ports/account-repository";
 import type { AgencyRepository } from "./ports/agency-repository";
+import type { ClientAccountRepository } from "./ports/client-account-repository";
 import type { CountryRepository } from "./ports/country-repository";
 import type { FileStorage } from "./ports/file-storage";
 import type { InquiryRepository } from "./ports/inquiry-repository";
 import type { PlatformRepository } from "./ports/platform-repository";
 import type { PropertyRepository } from "./ports/property-repository";
+import type { SmsProvider } from "./ports/sms-provider";
 import type { WorkspaceRepository } from "./ports/workspace-repository";
 import { createPrismaAccountRepository } from "./repositories/prisma-account-repository";
 import { createPrismaAgencyRepository } from "./repositories/prisma-agency-repository";
+import { createPrismaClientAccountRepository } from "./repositories/prisma-client-account-repository";
 import { createPrismaCountryRepository } from "./repositories/prisma-country-repository";
 import { createPrismaInquiryRepository } from "./repositories/prisma-inquiry-repository";
 import { createPrismaPlatformRepository } from "./repositories/prisma-platform-repository";
@@ -18,6 +22,8 @@ import { createAccountService } from "./services/account-service";
 import type { AccountService } from "./services/account-service";
 import { createAgencyService } from "./services/agency-service";
 import type { AgencyService } from "./services/agency-service";
+import { createClientAccountService } from "./services/client-account-service";
+import type { ClientAccountService } from "./services/client-account-service";
 import { createCountryService } from "./services/country-service";
 import type { CountryService } from "./services/country-service";
 import { createInquiryService } from "./services/inquiry-service";
@@ -31,6 +37,8 @@ import type { WorkspaceService } from "./services/workspace-service";
 
 export type CoreOptions = {
   storage?: FileStorage;
+  sms?: SmsProvider;
+  otpSecret?: string;
 };
 
 export type Core = {
@@ -41,6 +49,7 @@ export type Core = {
   accountRepository: AccountRepository;
   workspaceRepository: WorkspaceRepository;
   platformRepository: PlatformRepository;
+  clientAccountRepository: ClientAccountRepository;
   country: CountryService;
   property: PropertyService;
   agency: AgencyService;
@@ -48,6 +57,7 @@ export type Core = {
   account: AccountService;
   workspace: WorkspaceService;
   platform: PlatformService;
+  clientAccount: ClientAccountService;
 };
 
 // One factory so apps and tests assemble the same object graph. Phase 9 swaps the
@@ -60,6 +70,7 @@ export const createCore = (db: Db, options: CoreOptions = {}): Core => {
   const accountRepository = createPrismaAccountRepository(db);
   const workspaceRepository = createPrismaWorkspaceRepository(db);
   const platformRepository = createPrismaPlatformRepository(db);
+  const clientAccountRepository = createPrismaClientAccountRepository(db);
   return {
     countryRepository,
     propertyRepository,
@@ -68,6 +79,7 @@ export const createCore = (db: Db, options: CoreOptions = {}): Core => {
     accountRepository,
     workspaceRepository,
     platformRepository,
+    clientAccountRepository,
     country: createCountryService(countryRepository),
     property: createPropertyService(propertyRepository),
     agency: createAgencyService(agencyRepository),
@@ -75,5 +87,9 @@ export const createCore = (db: Db, options: CoreOptions = {}): Core => {
     account: createAccountService(accountRepository),
     workspace: createWorkspaceService(workspaceRepository, options.storage),
     platform: createPlatformService(platformRepository),
+    clientAccount: createClientAccountService(clientAccountRepository, {
+      sms: options.sms ?? createDevSmsProvider({ logger: () => undefined }),
+      secret: options.otpSecret ?? "datum-local-otp-secret",
+    }),
   };
 };

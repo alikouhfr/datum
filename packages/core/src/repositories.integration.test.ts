@@ -649,4 +649,33 @@ describe.skipIf(!databaseUrl)("prisma repositories against the seeded database",
     }
     expect((await core.property.search(iran.id, {})).listings).toHaveLength(12);
   });
+
+  it("inquiry inbox is agency scoped with counts, status filters, reply notes and status changes", async () => {
+    const daneshvar = await core.agency.findBySlug("daneshvar-properties");
+    const sarv = await core.agency.findBySlug("sarv-estates");
+    if (!daneshvar || !sarv) throw new Error("agencies missing");
+    const inbox = await core.inquiry.inbox(daneshvar.id);
+    expect(inbox.counts).toEqual({ ALL: 4, NEW: 1, OPENED: 1, REPLIED: 1, CLOSED: 1, SPAM: 0 });
+    expect(inbox.rows.map((row) => row.name).sort()).toEqual(["Ali R.", "Niloofar B.", "Reza T.", "Sahar M."]);
+    const sarvInbox = await core.inquiry.inbox(sarv.id);
+    expect(sarvInbox.counts).toEqual({ ALL: 1, NEW: 1, OPENED: 0, REPLIED: 0, CLOSED: 0, SPAM: 0 });
+    expect(sarvInbox.rows[0]).toMatchObject({ name: "Mahsa K.", propertyRef: "D-1044", status: "NEW" });
+    expect((await core.inquiry.inbox(daneshvar.id, "NEW")).rows.map((row) => row.name)).toEqual(["Sahar M."]);
+
+    const sahar = inbox.rows.find((row) => row.name === "Sahar M.");
+    if (!sahar) throw new Error("Sahar inquiry missing");
+    expect(await core.inquiry.inboxItem(sarv.id, sahar.id)).toBeNull();
+    expect(await core.inquiry.inboxItem(daneshvar.id, sahar.id)).toMatchObject({ id: sahar.id, districtName: "District 2" });
+    try {
+      expect(await core.inquiry.setStatus(sarv.id, sahar.id, "CLOSED")).toBe(false);
+      expect(await core.inquiry.reply(sarv.id, sahar.id, "should not save")).toBe(false);
+      expect(await core.inquiry.setStatus(daneshvar.id, sahar.id, "OPENED")).toBe(true);
+      expect(await core.inquiry.reply(daneshvar.id, sahar.id, "Called, viewing Saturday.")).toBe(true);
+      const replied = await core.inquiry.inboxItem(daneshvar.id, sahar.id);
+      expect(replied).toMatchObject({ status: "REPLIED", replyNote: "Called, viewing Saturday." });
+      expect(replied?.repliedAt).not.toBeNull();
+    } finally {
+      await db.inquiry.update({ where: { id: sahar.id }, data: { status: "NEW", replyNote: null, repliedAt: null } });
+    }
+  });
 });

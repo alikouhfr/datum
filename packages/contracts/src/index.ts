@@ -20,8 +20,17 @@ export type {
 } from "./enums";
 export { countryCodeSchema, countrySchema } from "./country";
 export type { CountryConfig } from "./country";
-export { inquiryInputSchema, inquiryStatusSchema } from "./inquiry";
-export type { InquiryInput, InquiryStatus } from "./inquiry";
+export { INQUIRY_STATUSES, inquiryInputSchema, inquiryReplySchema, inquiryStatusSchema } from "./inquiry";
+export {
+  PHONE_PATTERN,
+  clientPhoneSchema,
+  compareRefsSchema,
+  otpRequestSchema,
+  otpVerifySchema,
+  savedSearchInputSchema,
+} from "./client-account";
+export type { ClientPhoneInput, OtpVerifyInput, SavedSearchInput } from "./client-account";
+export type { InquiryInput, InquiryReplyInput, InquiryStatus } from "./inquiry";
 export {
   minorUnitsSchema,
   parsePropertyFilters,

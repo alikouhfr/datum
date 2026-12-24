@@ -172,6 +172,21 @@ model User {
   @@map("users")
 }
 
+// One-time phone verification challenges for client accounts (Phase 7). The code is stored
+// as an HMAC hash keyed by AUTH_SECRET, never in clear text.
+model PhoneOtp {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone      String    @db.VarChar(20)
+  codeHash   String    @db.VarChar(120)
+  attempts   Int       @default(0)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([phone, expiresAt])
+  @@map("phone_otps")
+}
+
 // ---------- listings ----------
 
 enum ListingStatus {

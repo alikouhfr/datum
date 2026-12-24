@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-export const inquiryStatusSchema = z.enum(["NEW", "OPENED", "REPLIED", "CLOSED", "SPAM"]);
-
 // Validated in the server action before a row is written; the same schema reaches the
 // OpenAPI document for the Java adapter.
 export const inquiryInputSchema = z.object({
@@ -19,4 +17,16 @@ export const inquiryInputSchema = z.object({
 });
 
 export type InquiryInput = z.infer<typeof inquiryInputSchema>;
-export type InquiryStatus = z.infer<typeof inquiryStatusSchema>;
+
+export const INQUIRY_STATUSES = ["NEW", "OPENED", "REPLIED", "CLOSED", "SPAM"] as const;
+export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
+export const inquiryStatusSchema = z.enum(INQUIRY_STATUSES);
+
+export const inquiryReplySchema = z.object({
+  replyNote: z
+    .string()
+    .trim()
+    .min(2, "Write a short reply note before saving.")
+    .max(2000, "Keep the reply note under 2,000 characters."),
+});
+export type InquiryReplyInput = z.infer<typeof inquiryReplySchema>;

@@ -21,7 +21,13 @@ export const WorkspaceNav = ({ workspace, counts, userName, roleLabel }: Workspa
       count: counts.inventory,
     },
     { label: "3D queue", icon: <IconCube size={16} stroke={1.75} aria-hidden />, count: counts.modelQueue },
-    { label: "Inquiries", icon: <IconMessageCircle size={16} stroke={1.75} aria-hidden />, count: counts.openInquiries },
+    {
+      label: "Inquiries",
+      icon: <IconMessageCircle size={16} stroke={1.75} aria-hidden />,
+      href: "/inquiries",
+      current: pathname === "/inquiries" || pathname.startsWith("/inquiries/"),
+      count: counts.openInquiries,
+    },
     { label: "Agents", icon: <IconUsers size={16} stroke={1.75} aria-hidden /> },
   ];
 

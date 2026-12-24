@@ -287,3 +287,68 @@ test("seed 3D model states: the processing queue row shows its status and a refr
   await expect(editor.getByRole("status")).toContainText("The pipeline is still running for this file.");
   await expect(editor.getByRole("link", { name: "Refresh status" })).toHaveAttribute("href", "/listings/D-1046?step=model");
 });
+
+const psqlValue = (sql: string): string => {
+  const envText = readFileSync(join(process.cwd(), "../../.env"), "utf8");
+  const match = /^DATABASE_URL=(.+)$/m.exec(envText);
+  if (!match?.[1]) throw new Error("DATABASE_URL missing from .env");
+  const url = match[1].trim().replace(/^["']|["']$/g, "");
+  const result = spawnSync("psql", [url, "-tAc", sql], { encoding: "utf8" });
+  return result.stdout.trim();
+};
+
+const saharInquiryId = (): string =>
+  psqlValue(
+    `select i.id from inquiries i join properties p on p.id = i."propertyId" where i.name = 'Sahar M.' and p.ref = 'D-1042' order by i."createdAt" asc limit 1`,
+  );
+
+test("inquiry inbox: agency scope, status filter, detail with reply note and status actions", async ({ page }) => {
+  test.setTimeout(60_000);
+  const inquiryId = saharInquiryId();
+  expect(inquiryId).toMatch(/^[0-9a-f-]{36}$/);
+  await signIn(page, "nima@daneshvar.example");
+  try {
+    await page.goto("/inquiries");
+    await expect(page.getByRole("heading", { level: 1, name: "Inquiries" })).toBeVisible();
+    // The client e2e runs earlier and submits the fixture's Sahar M. inquiry again, so the
+    // seeded row can appear alongside a newer copy — assertions use .first().
+    await expect(page.getByText("Sahar M.").first()).toBeVisible();
+    await expect(page.getByText("Reza T.")).toBeVisible();
+    await expect(page.getByText("Mahsa K.")).toHaveCount(0);
+
+    await page.getByRole("navigation", { name: "Inquiry status" }).getByRole("link", { name: /^New/ }).click();
+    await expect(page).toHaveURL(/\/inquiries\?status=NEW$/);
+    await expect(page.getByText("Sahar M.").first()).toBeVisible();
+    await expect(page.getByText("Reza T.")).toHaveCount(0);
+
+    await page.goto(`/inquiries/${inquiryId}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Sahar M." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Message" })).toBeVisible();
+
+    await page.locator("#replyNote").fill("Called, viewing Saturday.");
+    await page.getByRole("button", { name: "Send reply note" }).click();
+    await expect(page.getByRole("status").first()).toContainText("Reply note saved.");
+    await expect(page.getByText("Called, viewing Saturday.").first()).toBeVisible();
+    await expect(page.locator("main").getByText("Replied").first()).toBeVisible();
+
+    await page.getByRole("button", { name: "Mark closed" }).click();
+    await expect(page).toHaveURL(new RegExp(`/inquiries/${inquiryId}$`));
+    await expect(page.locator("main").getByText("Closed").first()).toBeVisible();
+    await expect(page.getByText("Called, viewing Saturday.").first()).toBeVisible();
+  } finally {
+    psqlValue(
+      `update inquiries set status = 'NEW', "replyNote" = null, "repliedAt" = null where id = '${inquiryId}'`,
+    );
+  }
+});
+
+test("inquiry inbox is agency scoped: Sarv sees its own and Daneshvar's inquiry id is refused", async ({ page }) => {
+  const inquiryId = saharInquiryId();
+  await signIn(page, "roya@sarvestates.example");
+  await page.goto("/inquiries");
+  await expect(page.getByText("Mahsa K.")).toBeVisible();
+  await expect(page.getByText("Sahar M.")).toHaveCount(0);
+  await page.goto(`/inquiries/${inquiryId}`);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("not in your agency");
+  await expect(page.getByText("Sahar M.")).toHaveCount(0);
+});
