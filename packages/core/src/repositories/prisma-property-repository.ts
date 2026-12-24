@@ -1,6 +1,6 @@
 import { Prisma } from "@datum/db";
 import type { Db } from "@datum/db";
-import type { PropertyFilters } from "@datum/contracts";
+import type { DealType, PropertyFilters } from "@datum/contracts";
 import type { PropertyCard, PropertyRepository } from "../ports/property-repository";
 
 const cardInclude = {
@@ -24,9 +24,10 @@ type CardRow = Prisma.PropertyGetPayload<{ include: typeof cardInclude }>;
 
 // Query-param filters to a Prisma where. Price compares the primary amount: priceAmount
 // for SALE / PRE_SALE / EXCHANGE, depositAmount for RENT.
-const searchWhere = (countryId: string, filters: PropertyFilters): Prisma.PropertyWhereInput => {
+const searchWhere = (countryId: string, filters: PropertyFilters, enabledDeals: DealType[]): Prisma.PropertyWhereInput => {
   const and: Prisma.PropertyWhereInput[] = [
     { countryId, status: "PUBLISHED", deletedAt: null },
+    { dealType: { in: enabledDeals } },
   ];
 
   if (filters.deal) and.push({ dealType: filters.deal });
@@ -68,19 +69,22 @@ const searchWhere = (countryId: string, filters: PropertyFilters): Prisma.Proper
 
 export const createPrismaPropertyRepository = (db: Db): PropertyRepository => ({
   countByCountry: async (countryId) => {
+    const enabledDeals = await enabledDealTypes(db, countryId);
     const [total, published] = await Promise.all([
       db.property.count({ where: { countryId, deletedAt: null } }),
-      db.property.count({ where: { countryId, status: "PUBLISHED", deletedAt: null } }),
+      db.property.count({ where: { countryId, status: "PUBLISHED", deletedAt: null, dealType: { in: enabledDeals } } }),
     ]);
     return { total, published };
   },
 
   listPublished: async (countryId, options) => {
+    const enabledDeals = await enabledDealTypes(db, countryId);
     const rows = await db.property.findMany({
       where: {
         countryId,
         status: "PUBLISHED",
         deletedAt: null,
+        dealType: { in: enabledDeals },
         ...(options?.agencyId ? { agencyId: options.agencyId } : {}),
       },
       orderBy: [{ publishedAt: "desc" }, { ref: "desc" }],
@@ -91,8 +95,9 @@ export const createPrismaPropertyRepository = (db: Db): PropertyRepository => ({
   },
 
   searchPublished: async (countryId, filters) => {
+    const enabledDeals = await enabledDealTypes(db, countryId);
     const rows = await db.property.findMany({
-      where: searchWhere(countryId, filters),
+      where: searchWhere(countryId, filters, enabledDeals),
       include: cardInclude,
     });
     return rows.map(toCard);
@@ -159,6 +164,11 @@ export const createPrismaPropertyRepository = (db: Db): PropertyRepository => ({
     };
   },
 });
+
+const enabledDealTypes = async (db: Db, countryId: string): Promise<DealType[]> => {
+  const country = await db.country.findUnique({ where: { id: countryId }, select: { enabledDealTypes: true } });
+  return country?.enabledDealTypes ?? ["SALE", "RENT", "PRE_SALE", "EXCHANGE"];
+};
 
 const toCard = (row: CardRow): PropertyCard => ({
   id: row.id,

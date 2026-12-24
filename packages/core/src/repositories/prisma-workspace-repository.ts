@@ -7,6 +7,9 @@ import type {
   ListingLocationInput,
   ListingPricingInput,
   ListingSpecsInput,
+  ModelFallbackRule,
+  ModelLabelsInput,
+  ModelSettingsInput,
 } from "@datum/contracts";
 import type {
   AttentionItem,
@@ -35,7 +38,13 @@ const editorInclude = {
   district: true,
   agent: { select: { name: true } },
   media: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
-  model: { select: { status: true, fileName: true } },
+  model: {
+    include: {
+      uploadedBy: { select: { name: true } },
+      levels: { orderBy: { levelIndex: "asc" } },
+      revisions: { orderBy: { revision: "desc" } },
+    },
+  },
 } satisfies Prisma.PropertyInclude;
 
 type EditorRow = Prisma.PropertyGetPayload<{ include: typeof editorInclude }>;
@@ -88,6 +97,53 @@ const mapEditor = (row: EditorRow): ListingEditorRecord => ({
   agentName: row.agent?.name ?? null,
   modelStatus: row.model?.status ?? null,
   modelFileName: row.model?.fileName ?? null,
+  modelDetail: row.model
+    ? {
+        id: row.model.id,
+        status: row.model.status,
+        fileName: row.model.fileName,
+        format: row.model.format,
+        revision: row.model.revision,
+        fileSizeBytes: row.model.fileSizeBytes,
+        triangles: row.model.triangles,
+        textureAtlases: row.model.textureAtlases,
+        textureMaxEdge: row.model.textureMaxEdge,
+        levelsCount: row.model.levelsCount,
+        failureReason: row.model.failureReason,
+        storageKey: row.model.storageKey,
+        sourceKey: row.model.sourceKey,
+        posterKey: row.model.posterKey,
+        captureKeys: Array.isArray(row.model.captureKeys)
+          ? row.model.captureKeys.filter((key): key is string => typeof key === "string")
+          : [],
+        fallbackPlanKey: row.model.fallbackPlanKey,
+        fallbackRule: row.model.fallbackRule as ModelFallbackRule,
+        defaultView: row.model.defaultView,
+        authorName: row.model.authorName,
+        uploadedByName: row.model.uploadedBy?.name ?? null,
+        processedAt: row.model.processedAt,
+        levels: row.model.levels.map((level) => ({
+          id: level.id,
+          levelIndex: level.levelIndex,
+          nodeName: level.nodeName,
+          storeyLabel: level.storeyLabel,
+          unitsCount: level.unitsCount,
+          areaM2: level.areaM2 != null ? toNumber(level.areaM2) : null,
+        })),
+        revisions: row.model.revisions.map((entry) => ({
+          id: entry.id,
+          revision: entry.revision,
+          fileName: entry.fileName,
+          status: entry.status,
+          fileSizeBytes: entry.fileSizeBytes,
+          triangles: entry.triangles,
+          levelsCount: entry.levelsCount,
+          failureReason: entry.failureReason,
+          processedAt: entry.processedAt,
+          archivedAt: entry.archivedAt,
+        })),
+      }
+    : null,
   publishedAt: row.publishedAt,
   updatedAt: row.updatedAt,
   version: row.version,
@@ -517,5 +573,93 @@ export const createPrismaWorkspaceRepository = (db: Db): WorkspaceRepository => 
       data: { status: "PUBLISHED", publishedAt, version: { increment: 1 } },
     });
     return result.count > 0;
+  },
+
+  saveModelLabels: async (agencyId, ref, labels: ModelLabelsInput["labels"]) => {
+    const property = await db.property.findFirst({
+      where: { agencyId, ref, deletedAt: null },
+      select: { model: { select: { id: true } } },
+    });
+    if (!property?.model) return false;
+    const modelId = property.model.id;
+    await db.$transaction(
+      labels.map((label) =>
+        db.modelLevel.updateMany({
+          where: { modelId, levelIndex: label.levelIndex },
+          data: { storeyLabel: label.storeyLabel },
+        }),
+      ),
+    );
+    return true;
+  },
+
+  saveModelSettings: async (agencyId, ref, input: ModelSettingsInput) => {
+    const property = await db.property.findFirst({
+      where: { agencyId, ref, deletedAt: null },
+      select: { model: { select: { id: true, defaultView: true } } },
+    });
+    if (!property) return { ok: false, notFound: true };
+    if (!property.model) return { ok: false, noModel: true };
+    const currentView =
+      property.model.defaultView && typeof property.model.defaultView === "object" && !Array.isArray(property.model.defaultView)
+        ? (property.model.defaultView as Record<string, unknown>)
+        : {};
+    const result = await db.propertyModel.updateMany({
+      where: { id: property.model.id },
+      data: {
+        defaultView: { ...currentView, preset: input.defaultPreset },
+        fallbackRule: input.fallbackRule,
+        version: { increment: 1 },
+      },
+    });
+    return { ok: result.count > 0 };
+  },
+
+  removeModel: async (agencyId, ref) => {
+    const property = await db.property.findFirst({
+      where: { agencyId, ref, deletedAt: null },
+      select: {
+        id: true,
+        model: {
+          select: {
+            id: true,
+            storageKey: true,
+            sourceKey: true,
+            posterKey: true,
+            captureKeys: true,
+            fallbackPlanKey: true,
+            revisions: {
+              select: { storageKey: true, sourceKey: true, posterKey: true, captureKeys: true },
+            },
+          },
+        },
+      },
+    });
+    if (!property?.model) return { removed: false, keys: [] };
+    const keys = new Set<string>();
+    const add = (key: string | null): void => {
+      if (key) keys.add(key);
+    };
+    const addCaptures = (captures: Prisma.JsonValue): void => {
+      if (Array.isArray(captures)) {
+        for (const entry of captures) if (typeof entry === "string") keys.add(entry);
+      }
+    };
+    add(property.model.storageKey);
+    add(property.model.sourceKey);
+    add(property.model.posterKey);
+    add(property.model.fallbackPlanKey);
+    addCaptures(property.model.captureKeys);
+    for (const revision of property.model.revisions) {
+      add(revision.storageKey);
+      add(revision.sourceKey);
+      add(revision.posterKey);
+      addCaptures(revision.captureKeys);
+    }
+    await db.$transaction([
+      db.modelRevision.deleteMany({ where: { propertyId: property.id } }),
+      db.propertyModel.delete({ where: { id: property.model.id } }),
+    ]);
+    return { removed: true, keys: [...keys] };
   },
 });

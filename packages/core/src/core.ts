@@ -4,12 +4,14 @@ import type { AgencyRepository } from "./ports/agency-repository";
 import type { CountryRepository } from "./ports/country-repository";
 import type { FileStorage } from "./ports/file-storage";
 import type { InquiryRepository } from "./ports/inquiry-repository";
+import type { PlatformRepository } from "./ports/platform-repository";
 import type { PropertyRepository } from "./ports/property-repository";
 import type { WorkspaceRepository } from "./ports/workspace-repository";
 import { createPrismaAccountRepository } from "./repositories/prisma-account-repository";
 import { createPrismaAgencyRepository } from "./repositories/prisma-agency-repository";
 import { createPrismaCountryRepository } from "./repositories/prisma-country-repository";
 import { createPrismaInquiryRepository } from "./repositories/prisma-inquiry-repository";
+import { createPrismaPlatformRepository } from "./repositories/prisma-platform-repository";
 import { createPrismaPropertyRepository } from "./repositories/prisma-property-repository";
 import { createPrismaWorkspaceRepository } from "./repositories/prisma-workspace-repository";
 import { createAccountService } from "./services/account-service";
@@ -20,6 +22,8 @@ import { createCountryService } from "./services/country-service";
 import type { CountryService } from "./services/country-service";
 import { createInquiryService } from "./services/inquiry-service";
 import type { InquiryService } from "./services/inquiry-service";
+import { createPlatformService } from "./services/platform-service";
+import type { PlatformService } from "./services/platform-service";
 import { createPropertyService } from "./services/property-service";
 import type { PropertyService } from "./services/property-service";
 import { createWorkspaceService } from "./services/workspace-service";
@@ -36,12 +40,14 @@ export type Core = {
   inquiryRepository: InquiryRepository;
   accountRepository: AccountRepository;
   workspaceRepository: WorkspaceRepository;
+  platformRepository: PlatformRepository;
   country: CountryService;
   property: PropertyService;
   agency: AgencyService;
   inquiry: InquiryService;
   account: AccountService;
   workspace: WorkspaceService;
+  platform: PlatformService;
 };
 
 // One factory so apps and tests assemble the same object graph. Phase 9 swaps the
@@ -53,6 +59,7 @@ export const createCore = (db: Db, options: CoreOptions = {}): Core => {
   const inquiryRepository = createPrismaInquiryRepository(db);
   const accountRepository = createPrismaAccountRepository(db);
   const workspaceRepository = createPrismaWorkspaceRepository(db);
+  const platformRepository = createPrismaPlatformRepository(db);
   return {
     countryRepository,
     propertyRepository,
@@ -60,11 +67,13 @@ export const createCore = (db: Db, options: CoreOptions = {}): Core => {
     inquiryRepository,
     accountRepository,
     workspaceRepository,
+    platformRepository,
     country: createCountryService(countryRepository),
     property: createPropertyService(propertyRepository),
     agency: createAgencyService(agencyRepository),
     inquiry: createInquiryService(inquiryRepository),
     account: createAccountService(accountRepository),
     workspace: createWorkspaceService(workspaceRepository, options.storage),
+    platform: createPlatformService(platformRepository),
   };
 };

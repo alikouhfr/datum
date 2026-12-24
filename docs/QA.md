@@ -214,4 +214,47 @@ Spec: `docs/specs/phase-5-dashboard.md`.
 
 - Model upload UI / 3D queue screen (Phase 6); level-label editing and revision history (Phase 6); listing archive/delete, inquiry inbox (Phase 7); Persian copy + RTL, saved searches, phone OTP for clients (Phase 7); SEO hard 404s and abuse rate limits (Phase 8); Java adapter behind the new Account/Workspace ports (Phase 9)
 
+## Phase 6 — Dashboard model + admin (24 Dec 2026)
+
+Spec: `docs/specs/phase-6-model-admin.md`.
+
+**Shipped**
+
+- Additive migration `20261224140000_model_revisions_fallback` (SQL via psql + `db:generate`): `ModelFallback` enum + `property_models.fallbackRule`, `model_revisions` table (property cascade, model set null, keys/metrics snapshot per replaced revision). Pipeline `--replace` archives the previous row and bumps revision (new `r<n>` folder); plain `--all` keeps revision/keys (`r3` for D-1042) stable
+- `@datum/core`: editor `modelDetail` (metrics, keys, fallbackRule, defaultView, author/uploader, levels, revisions); `saveModelLabels`, `saveModelSettings` (merges `preset` into defaultView JSON), `removeModel` (transaction + storage cleanup of current and archived keys); `evaluateModelReport` (5 derived checks, 3 tests); Platform port/adapter/service (`agencies`, `setAgencyStatus`, `markets`, `updateMarket`); market-driven filtering inside `countByCountry`/`listPublished`/`searchPublished` so disabled deal types vanish from chips, cards, pins, match counts, featured and agency pages; 2 integration tests (editor model detail/labels/settings/remove on temp storage; platform agencies/status/markets + EXCHANGE toggle restores in finally)
+- `@datum/contracts`: `model-editor.ts` (presets, fallback rules, label/settings schemas) + `platform.ts` (market admin + agency status schemas) + `phase6.test.ts` (4)
+- Seed: platform admin `platform@datum.example` (Darya Tehrani, PLATFORM_ADMIN, no agency) — 8 users
+- Dashboard: platform admin redirected from workspace layout to `/agencies`; `(platform)` route group (guarded layout, PlatformNav with Brand + Agencies/Markets + sign out, instant=false); `/agencies` (ledger table ≥961 px + cards at 390, Verified/Pending/Suspended Tags, verified date, Verify/Suspend server actions, invite-only/rate-limited registration callout); `/markets` (per-market client form with all Country fields + enabled deal-type checkboxes, Save market action, status/error line); Editor **3D model step** between Media and Publish (no-model upload, status header with Refresh link while PROCESSING, FAILED reason alert, derived checks list Done/Blocked, read-only signed poster + three stills preview, default view + fallback rule settings, editable storey labels table, revision history with archived rows, replace upload, remove with file cleanup); upload server action stores temp upload, runs `bun scripts/model-process.ts … --ref REF [--replace]` (async execFile, cwd repo root), removes temp, treats READY or changed FAILED as success, returns pipeline output otherwise; `next.config.ts` server action body limit 32 MB (default 1 MB 413'd the 3 MB broken fixture); editor banner "Model updated." / "Model removed from this listing."
+- Client: `AgencyBlock`/`AgencyHeader` show "Agency suspended" (danger) for SUSPENDED instead of "Pending review"; verified mark on listing header already followed status; search/counts/hiding wired through core
+- e2e: dashboard 16 specs — added `platform.spec.ts` (4 serial tests: closed routes + staff bounce; platform admin agencies/markets; suspend→client mark cleared + "Agency suspended"→verify restores; EXCHANGE off→11 of 11/no Vanak/no "Exchange"→on restores 12 of 12) with client prod server started once per file on :3100 and killed in afterAll; workspace.spec added 2 (full 3D model broken→replace→labels→settings→history→remove flow; seed processing D-1046 state). `cleanupListing` removes `.storage/models/<ref>` + `.storage/uploads/<ref>`
+
+**Decisions and deviations, recorded on purpose**
+
+- **The 3D model step persists default view and fallback rule on the model row, while the public stage still opens on its fixed Exterior preset and falls back to the stills gallery.** Honouring HIDE / PDF-only and the chosen default preset inside `@datum/viewer` is carried with the Phase 7 viewer/contact pass; the editor workflow and storage are complete
+- **Upload processing runs the Phase 4 CLI as a child process from the dashboard server action** (it needs bun + Chromium for the poster/stills). Local-first: the host must have both; Phase 9's Java adapter replaces this call behind the same service seam. A validation failure lands as FAILED with its reason; a transport crash returns the pipeline detail as an inline error and leaves the row untouched (the action checks processedAt/fileName/status change)
+- **Checks list is derived from stored measurements** (`evaluateModelReport`): geometry vs 120,000 triangles, Draco size vs 8 MB, atlases/max edge, levels detected, poster + three stills recorded. The CLI's origin/bounds check is not re-proved from the row and is not claimed; FAILED rows show the recorded failureReason
+- **Revision history snapshots replaced rows into `model_revisions`; files of old revisions stay under their `r<n>` folder** so the history is real; `removeModel` deletes current + archived rows and every stored file (model, source, poster, captures, fallback plan)
+- **Agency suspension clears the verified mark only.** Listings remain visible as unverified (agency page reads "Agency suspended"); suspended staff can still sign in — account suspension/recovery is Phase 7. `verifiedAt` becomes now on each Verify and is cleared otherwise (seed dates restored by the final reseed)
+- **The platform admin gets its own `(platform)` shell** instead of a workspace nav section; staff visiting `/agencies`/`/markets` bounce to `/`; the workspace layout sends a platform admin (no agencyId) to `/agencies` so `/` never loops into `/login`
+- **Market edits hide disabled deal types at the repository level** (count/list/search intersect `Country.enabledDealTypes`); an explicit `?deal=DISABLED` returns empty; counts and match copy move together (12→11)
+- **Platform e2e is serial in one worker and owns the client server on :3100** for cross-app checks; parallel workers were killing each other's server (ECONNREFUSED). `/agencies` counts are not asserted (workspace specs create/cleanup drafts concurrently)
+- **Next RSC escaping**: raw search HTML encodes quotes as `\"`, so assertions use visible text markers + occurrence counts. Uncontrolled `<select defaultValue>` does not update on RSC re-render → `ModelSettingsForm` keyed by its persisted values; model e2e waits on the server action POST response + reload before asserting persisted settings
+- **`next.config.ts` server action body limit raised to 32 MB** (Next default 1 MB rejected the 3 MB over-budget fixture with HTTP 413); the upload action still caps GLBs at 16 MB
+- **Agencies mobile uses stacked cards below 961 px** — the min-width table in `overflow-x-auto` again widened the document to 1024 px under Chromium (measured); fixed before the final screenshots. Copy switched "office(s)" → "agency/agencies" after vision review; registration stays invite-only with the rate-limited note
+
+**Gate — `bun run verify`**
+
+- turbo: 24 tasks successful, 0 failed (typecheck 8, lint 8, test 4, build 2, e2e 2)
+- unit / integration: 117 tests — contracts 42 (phase6 4 new), core 56 (market resolution 6, repository integration 18 incl. 2 Phase 6 tests, sorting 4, model checks 10, file storage 5, job queue 2, publish checks 5, account service 3, model report 3), ui 4, viewer 15
+- e2e: 35 specs — client 19, dashboard 16 (smoke 3, auth 3, workspace 6, platform 4)
+- model e2e verified the full loop: broken GLB → FAILED + reason + blocked geometry check + no poster → replace with valid fixture → READY + 5 Done + loaded poster/3 stills + r2 current + r1 archived (Failed, replaced) → label `Ground · lobby` persists after reload → preset `plan` / fallback `HIDE` persist after reload → remove clears model + files; seed D-1046 shows Processing + Refresh link; cleanup leaves 14 listings
+- platform e2e verified: closed routes (anon 307/login, API 401; staff bounced), platform sign-in → `/agencies` + `/markets`, Daneshvar rows + note; Suspend → client listing loses "Verified agency", agency page shows "Agency suspended" → Verify restores; EXCHANGE off → client `/ir/search` 11 of 11, no Vanak Circle, zero "Exchange"; on → 12 of 12 with listing + Exchange option
+- screenshots: `docs/screens/phase-6/{agencies-1440,agencies-390,markets-1440,markets-390,model-1440,model-390}.png` — all 200, overflow false, problems []
+- final state after the gate: `bun run db:seed` + `model:process --all` → 14 properties, 5 inquiries, 8 users incl. platform admin, 7 READY models with processed keys/stills; verifiedAt back to seed dates; no servers running
+
+**Not built yet**
+
+- Viewer honouring fallback rule (HIDE / PDF-only) and stored default preset (carried to Phase 7 viewer pass); agency public registration form (invite-only note now) and account suspension enforcement (Phase 7); inquiry inbox + contact loop, Persian/RTL, saved searches, phone OTP (Phase 7); SEO hard 404s, rate limits, observability (Phase 8); Java adapters behind the new Platform/Account/Workspace ports (Phase 9)
+
+
 

@@ -243,7 +243,8 @@ const main = async () => {
     },
   });
 
-  const userSeeds: { key: string; name: string; email: string; role: "AGENCY_ADMIN" | "AGENT"; agencyId: string }[] = [
+  const userSeeds: { key: string; name: string; email: string; role: "AGENCY_ADMIN" | "AGENT" | "PLATFORM_ADMIN"; agencyId: string | null }[] = [
+    { key: "platform", name: "Darya Tehrani", email: "platform@datum.example", role: "PLATFORM_ADMIN", agencyId: null },
     { key: "nima", name: "Nima Daneshvar", email: "nima@daneshvar.example", role: "AGENCY_ADMIN", agencyId: daneshvar.id },
     { key: "mina", name: "Mina Ahmadi", email: "mina@daneshvar.example", role: "AGENT", agencyId: daneshvar.id },
     { key: "sara", name: "Sara Rahimi", email: "sara@daneshvar.example", role: "AGENT", agencyId: daneshvar.id },

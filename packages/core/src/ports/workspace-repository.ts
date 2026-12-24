@@ -6,6 +6,9 @@ import type {
   ListingPricingInput,
   ListingSpecsInput,
   ListingStatus,
+  ModelFallbackRule,
+  ModelLabelsInput,
+  ModelSettingsInput,
   ModelStatus,
   PinAccuracy,
 } from "@datum/contracts";
@@ -118,6 +121,54 @@ export type EditorMedia = {
   createdAt: Date;
 };
 
+export type EditorModelLevel = {
+  id: string;
+  levelIndex: number;
+  nodeName: string;
+  storeyLabel: string;
+  unitsCount: number | null;
+  areaM2: number | null;
+};
+
+export type EditorModelRevision = {
+  id: string;
+  revision: number;
+  fileName: string;
+  status: ModelStatus;
+  fileSizeBytes: number;
+  triangles: number | null;
+  levelsCount: number | null;
+  failureReason: string | null;
+  processedAt: Date | null;
+  archivedAt: Date;
+};
+
+export type EditorModelDetail = {
+  id: string;
+  status: ModelStatus;
+  fileName: string;
+  format: string;
+  revision: number;
+  fileSizeBytes: number;
+  triangles: number | null;
+  textureAtlases: number | null;
+  textureMaxEdge: number | null;
+  levelsCount: number | null;
+  failureReason: string | null;
+  storageKey: string;
+  sourceKey: string | null;
+  posterKey: string | null;
+  captureKeys: string[];
+  fallbackPlanKey: string | null;
+  fallbackRule: ModelFallbackRule;
+  defaultView: unknown;
+  authorName: string | null;
+  uploadedByName: string | null;
+  processedAt: Date | null;
+  levels: EditorModelLevel[];
+  revisions: EditorModelRevision[];
+};
+
 export type ListingEditorRecord = {
   id: string;
   ref: string;
@@ -155,6 +206,7 @@ export type ListingEditorRecord = {
   agentName: string | null;
   modelStatus: ModelStatus | null;
   modelFileName: string | null;
+  modelDetail: EditorModelDetail | null;
   publishedAt: Date | null;
   updatedAt: Date;
   version: number;
@@ -199,4 +251,11 @@ export type WorkspaceRepository = {
   addMedia: (agencyId: string, ref: string, media: MediaCreateInput) => Promise<EditorMedia | null>;
   removeMedia: (agencyId: string, ref: string, mediaId: string) => Promise<string | null>;
   setPublished: (agencyId: string, ref: string, publishedAt: Date) => Promise<boolean>;
+  saveModelLabels: (agencyId: string, ref: string, labels: ModelLabelsInput["labels"]) => Promise<boolean>;
+  saveModelSettings: (
+    agencyId: string,
+    ref: string,
+    input: ModelSettingsInput,
+  ) => Promise<{ ok: boolean; notFound?: boolean; noModel?: boolean }>;
+  removeModel: (agencyId: string, ref: string) => Promise<{ removed: boolean; keys: string[] }>;
 };

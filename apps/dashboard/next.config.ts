@@ -8,6 +8,11 @@ loadEnv({ path: fileURLToPath(new URL("../../.env", import.meta.url)) });
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Model uploads through server actions run up to 16 MB (the client blames the server's
+  // 1 MB default); media uploads stay under 6 MB.
+  experimental: {
+    serverActions: { bodySizeLimit: "32mb" },
+  },
   transpilePackages: [
     "@datum/contracts",
     "@datum/core",

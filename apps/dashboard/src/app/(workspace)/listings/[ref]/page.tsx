@@ -11,6 +11,7 @@ import type { EditorStepKey } from "../_lib/editorModel";
 import { BasicsStepForm } from "./_components/BasicsStepForm";
 import { LocationStepForm } from "./_components/LocationStepForm";
 import { MediaStepForm } from "./_components/MediaStepForm";
+import { ModelStep } from "./_components/ModelStep";
 import { PricingStepForm } from "./_components/PricingStepForm";
 import { PublishStep } from "./_components/PublishStep";
 import { SpecsStepForm } from "./_components/SpecsStepForm";
@@ -28,6 +29,7 @@ const Page = async ({ params, searchParams }: PageProps<"/listings/[ref]">): Pro
   const stepParam = pickSearchParam(query, "step");
   const active: EditorStepKey = isStepKey(stepParam) ? stepParam : "basics";
   const saved = pickSearchParam(query, "saved");
+  const removed = pickSearchParam(query, "removed") === "1";
   const publishedNow = pickSearchParam(query, "published") === "1";
   const photoCount = record.media.filter((media) => media.kind === "PHOTO").length;
   const checks = evaluatePublishReadiness({ ...record, photoCount });
@@ -69,7 +71,12 @@ const Page = async ({ params, searchParams }: PageProps<"/listings/[ref]">): Pro
 
       {saved ? (
         <p role="status" className="m-0 mb-4 border border-ok/40 bg-ok/10 px-3 py-2 text-[13px] text-ok">
-          {saved === "media" ? "Media updated." : "Step saved."}
+          {saved === "media" ? "Media updated." : saved === "model" ? "Model updated." : "Step saved."}
+        </p>
+      ) : null}
+      {removed ? (
+        <p role="status" className="m-0 mb-4 border border-ok/40 bg-ok/10 px-3 py-2 text-[13px] text-ok">
+          Model removed from this listing.
         </p>
       ) : null}
       {publishedNow && record.status === "PUBLISHED" ? (
@@ -94,6 +101,7 @@ const Page = async ({ params, searchParams }: PageProps<"/listings/[ref]">): Pro
             />
           ) : null}
           {active === "media" ? <MediaStepForm record={record} signedMedia={view.signedMedia} /> : null}
+          {active === "model" ? <ModelStep record={record} modelUrls={view.modelUrls} /> : null}
           {active === "publish" ? <PublishStep record={record} checks={checks} liveUrl={view.liveUrl} /> : null}
         </section>
       </div>

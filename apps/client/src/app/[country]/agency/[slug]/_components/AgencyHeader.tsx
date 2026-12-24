@@ -9,7 +9,13 @@ export const AgencyHeader = ({ marketCode, marketName, agency }: AgencyHeaderPro
       <p className="label m-0">Agency</p>
       <h1 className="d2 mt-2">{agency.name}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {agency.status === "VERIFIED" ? <Tag tone="ok">Verified</Tag> : <Tag tone="warn">Pending review</Tag>}
+        {agency.status === "VERIFIED" ? (
+          <Tag tone="ok">Verified</Tag>
+        ) : agency.status === "SUSPENDED" ? (
+          <Tag tone="danger">Agency suspended</Tag>
+        ) : (
+          <Tag tone="warn">Pending review</Tag>
+        )}
         <span className="small">
           {[agency.cityName, agency.phone].filter(Boolean).join(" · ")}
         </span>

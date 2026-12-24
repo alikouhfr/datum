@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
@@ -29,6 +29,8 @@ const cleanupListing = (ref: string): void => {
     console.error(`cleanup ${ref} failed: ${result.stderr}`);
   }
   rmSync(join(process.cwd(), "../../.storage/media", ref), { recursive: true, force: true });
+  rmSync(join(process.cwd(), "../../.storage/models", ref), { recursive: true, force: true });
+  rmSync(join(process.cwd(), "../../.storage/uploads", ref), { recursive: true, force: true });
 };
 
 test("overview shows live figures, needs-attention items and the model queue for the agency", async ({ page }) => {
@@ -192,4 +194,96 @@ test("create → edit steps → exchange validation → rent with full deposit �
   } finally {
     cleanupListing(ref);
   }
+});
+
+test("3D model step: a broken GLB fails with its reason and checks, a replacement becomes READY with history, labels and settings edit, and remove clears it", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await signIn(page, "nima@daneshvar.example");
+
+  await page.goto("/inventory");
+  await page.getByRole("link", { name: "New listing" }).click();
+  await page.locator("#new-streetAddress").fill("No. 44, Phase Six Lane");
+  await page.locator("#new-neighborhood").fill("Saadat Abad");
+  await page.locator("#new-districtId").selectOption({ label: "District 2" });
+  await page.locator("#new-dealType").selectOption("SALE");
+  await page.locator("#new-areaM2").fill("120");
+  await page.locator("#new-bedrooms").fill("2");
+  await page.locator("#new-bathrooms").fill("1");
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await expect(page).toHaveURL(/\/listings\/D-\d{4}\?step=basics&saved=1/);
+  const ref = /\/listings\/(D-\d{4})/.exec(page.url())?.[1] ?? "";
+  expect(ref).toMatch(/^D-\d{4}$/);
+
+  try {
+    const stepNav = page.getByRole("navigation", { name: "Listing editor steps" });
+    await stepNav.getByRole("link", { name: "3D model" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "3D model" })).toBeVisible();
+    await expect(page.getByText("No 3D model is on this listing.")).toBeVisible();
+
+    await page.locator("#model-file").setInputFiles(resolve(process.cwd(), "../../fixtures/broken-over-budget.glb"));
+    await page.getByRole("button", { name: "Upload GLB" }).click();
+    await expect(page.getByRole("status").first()).toHaveText("Model updated.", { timeout: 90_000 });
+    await expect(page.getByRole("alert").first()).toContainText(
+      "Triangles 125,226 exceed the 120,000 limit. Decimate to 120,000 triangles or fewer and export again.",
+    );
+    const editor = page.getByRole("region", { name: "Editor step" });
+    await expect(editor.getByText("Failed").first()).toBeVisible();
+    await expect(editor.getByRole("listitem").filter({ hasText: "Geometry inside the triangle budget" })).toContainText("Blocked");
+    await expect(editor.getByText("No poster")).toBeVisible();
+
+    await page.locator("#model-file").setInputFiles(resolve(process.cwd(), "../../fixtures/models/tehranpars-4-v1.glb"));
+    await page.getByRole("button", { name: "Replace model" }).click();
+    await expect(page.getByRole("status").first()).toHaveText("Model updated.", { timeout: 90_000 });
+    await expect(editor.getByRole("alert")).toHaveCount(0);
+    await expect(editor.getByText("Ready").first()).toBeVisible();
+    await expect(editor.getByRole("listitem").filter({ hasText: "Preview and three stills rendered" })).toContainText("Done");
+    const poster = page.getByRole("img", { name: /Poster render/ });
+    await expect(poster).toBeVisible();
+    await expect.poll(() => poster.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(page.getByRole("img", { name: /still of/ })).toHaveCount(3);
+
+    await page.locator("#label-1").fill("Ground · lobby");
+    await Promise.all([
+      page.waitForResponse((response) => response.request().method() === "POST" && response.status() < 400),
+      page.getByRole("button", { name: "Save labels" }).click(),
+    ]);
+    await page.reload();
+    await expect(page.getByRole("status").first()).toHaveText("Model updated.");
+    await expect(page.locator("#label-1")).toHaveValue("Ground · lobby");
+
+    await page.locator("#model-defaultPreset").selectOption("plan");
+    await page.locator("#model-fallbackRule").selectOption("HIDE");
+    await Promise.all([
+      page.waitForResponse((response) => response.request().method() === "POST" && response.status() < 400),
+      page.getByRole("button", { name: "Save model settings" }).click(),
+    ]);
+    await page.reload();
+    await expect(page.locator("#model-defaultPreset")).toHaveValue("plan");
+    await expect(page.locator("#model-fallbackRule")).toHaveValue("HIDE");
+
+    const history = page
+      .locator("section", { has: page.getByRole("heading", { level: 3, name: "Revision history" }) })
+      .last();
+    await expect(history).toContainText("r1");
+    await expect(history).toContainText("replaced");
+    await expect(history).toContainText("Failed");
+    await expect(history).toContainText("current");
+
+    await page.getByRole("button", { name: "Remove model" }).click();
+    await expect(page.getByRole("status").first()).toHaveText("Model removed from this listing.");
+    await expect(page.getByText("No 3D model is on this listing.")).toBeVisible();
+  } finally {
+    cleanupListing(ref);
+  }
+});
+
+test("seed 3D model states: the processing queue row shows its status and a refresh link", async ({ page }) => {
+  await signIn(page, "nima@daneshvar.example");
+  await page.goto("/listings/D-1046?step=model");
+  const editor = page.getByRole("region", { name: "Editor step" });
+  await expect(editor.getByText("Processing").first()).toBeVisible();
+  await expect(editor.getByRole("status")).toContainText("The pipeline is still running for this file.");
+  await expect(editor.getByRole("link", { name: "Refresh status" })).toHaveAttribute("href", "/listings/D-1046?step=model");
 });

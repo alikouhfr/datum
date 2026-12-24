@@ -19,15 +19,6 @@ export type WorkspaceContext = {
   counts: WorkspaceNavCounts;
 };
 
-export const initialsOf = (name: string): string => {
-  const parts = name.split(/\s+/).filter((part) => part.length > 0);
-  if (parts.length === 0) return "?";
-  return parts
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("");
-};
-
 // Session + agency identity + nav counts, cached for the request so layout and page share
 // one set of queries. Returns null when there is no agency session (proxy redirects first,
 // the layout guards direct renders).
@@ -56,6 +47,8 @@ export const workspaceContext = cache(async (): Promise<WorkspaceContext | null>
 
 export const requireWorkspace = async (): Promise<WorkspaceContext> => {
   const context = await workspaceContext();
-  if (!context) redirect("/login");
-  return context;
+  if (context) return context;
+  const session = await auth();
+  if (session?.user?.role === "PLATFORM_ADMIN" && !session.user.agencyId) redirect("/agencies");
+  redirect("/login");
 };

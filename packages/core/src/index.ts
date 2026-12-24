@@ -5,6 +5,7 @@ export type { JobHandlers } from "./adapters/inline-job-queue";
 export { createCore } from "./core";
 export type { Core, CoreOptions } from "./core";
 export { createPrismaAccountRepository } from "./repositories/prisma-account-repository";
+export { createPrismaPlatformRepository } from "./repositories/prisma-platform-repository";
 export { createPrismaWorkspaceRepository } from "./repositories/prisma-workspace-repository";
 export { createAccountService } from "./services/account-service";
 export type { AccountService } from "./services/account-service";
@@ -17,6 +18,11 @@ export type {
   WorkspaceService,
 } from "./services/workspace-service";
 export { evaluatePublishReadiness } from "./services/publishChecks";
+export { createPlatformService } from "./services/platform-service";
+export type { PlatformService } from "./services/platform-service";
+export type { AgencyAdminRow, MarketAdminRow, PlatformRepository } from "./ports/platform-repository";
+export { evaluateModelReport } from "./services/modelReport";
+export type { ModelReportInput, ModelReportItem } from "./services/modelReport";
 export type { PublishCandidate, PublishCheck } from "./services/publishChecks";
 export type { AccountRepository, AuthUser, AuthUserRecord } from "./ports/account-repository";
 export type {
@@ -24,6 +30,9 @@ export type {
   CreateListingInput,
   DistrictCount,
   EditorMedia,
+  EditorModelDetail,
+  EditorModelLevel,
+  EditorModelRevision,
   InventoryCounts,
   InventoryResult,
   InventoryRow,

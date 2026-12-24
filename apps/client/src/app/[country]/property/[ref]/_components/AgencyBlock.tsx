@@ -13,7 +13,13 @@ export const AgencyBlock = ({ marketCode, card }: AgencyBlockProps): ReactElemen
       >
         {card.agencyName}
       </NextLink>
-      {card.agencyStatus === "VERIFIED" ? <Tag tone="ok">Verified</Tag> : <Tag tone="warn">Pending review</Tag>}
+      {card.agencyStatus === "VERIFIED" ? (
+        <Tag tone="ok">Verified</Tag>
+      ) : card.agencyStatus === "SUSPENDED" ? (
+        <Tag tone="danger">Agency suspended</Tag>
+      ) : (
+        <Tag tone="warn">Pending review</Tag>
+      )}
     </div>
     <p className="small mt-2">
       {card.agentName ? `Listed by ${card.agentName}` : "No agent assigned to this listing"}

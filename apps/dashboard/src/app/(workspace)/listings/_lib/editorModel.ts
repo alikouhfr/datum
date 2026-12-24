@@ -2,7 +2,7 @@ import type { ListingEditorRecord } from "@datum/core";
 import type { StepItem } from "@datum/ui";
 import { minorToMajorText } from "@datum/contracts";
 
-export type EditorStepKey = "basics" | "location" | "specs" | "pricing" | "media" | "publish";
+export type EditorStepKey = "basics" | "location" | "specs" | "pricing" | "media" | "model" | "publish";
 
 export const FACING_OPTIONS: string[] = ["", "North", "South", "East", "West"];
 
@@ -12,6 +12,7 @@ export const EDITOR_STEPS: Array<{ key: EditorStepKey; label: string }> = [
   { key: "specs", label: "Specs" },
   { key: "pricing", label: "Pricing" },
   { key: "media", label: "Media" },
+  { key: "model", label: "3D model" },
   { key: "publish", label: "Publish" },
 ];
 
@@ -30,6 +31,7 @@ export const stepDone = (record: ListingEditorRecord, key: EditorStepKey): boole
   if (key === "specs") return record.areaM2 > 0 && record.bedrooms >= 0 && record.bathrooms >= 0;
   if (key === "pricing") return pricingReady(record);
   if (key === "media") return record.media.some((media) => media.kind === "PHOTO");
+  if (key === "model") return record.modelStatus === "READY";
   return record.status === "PUBLISHED";
 };
 
@@ -37,11 +39,17 @@ export const editorStepItems = (record: ListingEditorRecord, active: EditorStepK
   EDITOR_STEPS.map((step) => {
     const photoCount = record.media.filter((media) => media.kind === "PHOTO").length;
     const mediaMeta = step.key === "media" ? `${photoCount} ${photoCount === 1 ? "photo" : "photos"}` : undefined;
+    const modelMeta =
+      step.key === "model"
+        ? record.modelDetail
+          ? `r${record.modelDetail.revision}`
+          : "none"
+        : undefined;
     return {
       label: step.label,
       href: `/listings/${record.ref}?step=${step.key}`,
       state: step.key === active ? "current" : stepDone(record, step.key) ? "done" : "todo",
-      meta: mediaMeta,
+      meta: modelMeta ?? mediaMeta,
     };
   });
 

@@ -1,8 +1,9 @@
 import type { PropsWithChildren, ReactElement } from "react";
 import { roleLabel } from "@/shared/lib/listing";
+import { initialsOf } from "@/shared/lib/user";
 import { WorkspaceNav } from "./_components/WorkspaceNav";
 import { signOutAction } from "./_lib/sessionActions";
-import { initialsOf, requireWorkspace } from "./_lib/workspaceData";
+import { requireWorkspace } from "./_lib/workspaceData";
 
 const WorkspaceLayout = async ({ children }: PropsWithChildren): Promise<ReactElement> => {
   const { user, workspace, counts } = await requireWorkspace();

@@ -5,6 +5,8 @@ import type {
   ListingLocationInput,
   ListingPricingInput,
   ListingSpecsInput,
+  ModelLabelsInput,
+  ModelSettingsInput,
 } from "@datum/contracts";
 import type { FileStorage } from "../ports/file-storage";
 import type {
@@ -69,6 +71,13 @@ export type WorkspaceService = {
   publish: (agencyId: string, ref: string) => Promise<PublishResult>;
   addMedia: (agencyId: string, ref: string, upload: MediaUpload) => Promise<MediaUploadResult>;
   removeMedia: (agencyId: string, ref: string, mediaId: string) => Promise<boolean>;
+  saveModelLabels: (agencyId: string, ref: string, labels: ModelLabelsInput["labels"]) => Promise<boolean>;
+  saveModelSettings: (
+    agencyId: string,
+    ref: string,
+    input: ModelSettingsInput,
+  ) => Promise<{ ok: boolean; notFound?: boolean; noModel?: boolean }>;
+  removeModel: (agencyId: string, ref: string) => Promise<boolean>;
 };
 
 export const createWorkspaceService = (
@@ -176,6 +185,19 @@ export const createWorkspaceService = (
     const key = await repository.removeMedia(agencyId, ref.toUpperCase(), mediaId);
     if (!key) return false;
     if (storage) await storage.remove(key);
+    return true;
+  },
+
+  saveModelLabels: (agencyId, ref, labels) => repository.saveModelLabels(agencyId, ref.toUpperCase(), labels),
+
+  saveModelSettings: (agencyId, ref, input) => repository.saveModelSettings(agencyId, ref.toUpperCase(), input),
+
+  removeModel: async (agencyId, ref) => {
+    const result = await repository.removeModel(agencyId, ref.toUpperCase());
+    if (!result.removed) return false;
+    if (storage) {
+      for (const key of result.keys) await storage.remove(key);
+    }
     return true;
   },
 });

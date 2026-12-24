@@ -262,6 +262,7 @@ model Property {
   country   Country   @relation(fields: [countryId], references: [id])
   district  District  @relation(fields: [districtId], references: [id])
   model     PropertyModel?
+  modelRevisions ModelRevision[]
   media     Media[]
   inquiries Inquiry[]
   favorites Favorite[]
@@ -280,6 +281,40 @@ enum ModelStatus {
   PROCESSING
   READY
   FAILED
+}
+
+enum ModelFallback {
+  STILLS_PDF
+  PDF_ONLY
+  HIDE
+}
+
+// Snapshot of a replaced model revision (the pipeline archives the previous row before
+// bumping revision on --replace uploads). Files under the older r{n} folder stay put.
+model ModelRevision {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  propertyId    String      @db.Uuid
+  modelId       String?     @db.Uuid
+  revision      Int
+  fileName      String      @db.VarChar(200)
+  storageKey    String      @db.VarChar(300)
+  sourceKey     String?     @db.VarChar(300)
+  posterKey     String?     @db.VarChar(300)
+  captureKeys   Json?
+  fileSizeBytes Int
+  triangles     Int?
+  levelsCount   Int?
+  status        ModelStatus
+  failureReason String?     @db.VarChar(300)
+  processedAt   DateTime?   @db.Timestamptz(3)
+  archivedAt    DateTime    @default(now()) @db.Timestamptz(3)
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+
+  property Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  model    PropertyModel? @relation(fields: [modelId], references: [id], onDelete: SetNull)
+
+  @@index([propertyId, revision])
+  @@map("model_revisions")
 }
 
 // One current model per listing. Old revisions are overwritten on disk;
@@ -314,6 +349,8 @@ model PropertyModel {
   fallbackPlanKey String? @db.VarChar(300)
 
   failureReason  String?   @db.VarChar(300)
+  // What the listing shows when WebGL is unavailable (Phase 6 editor setting).
+  fallbackRule   ModelFallback @default(STILLS_PDF)
   uploadedById   String?   @db.Uuid
   processedAt    DateTime? @db.Timestamptz(3)
   version        Int       @default(0)
@@ -323,6 +360,7 @@ model PropertyModel {
   property   Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   uploadedBy User?        @relation("ModelUploader", fields: [uploadedById], references: [id])
   levels     ModelLevel[]
+  revisions  ModelRevision[]
 
   @@index([status])
   @@map("property_models")

@@ -495,5 +495,158 @@ describe.skipIf(!databaseUrl)("prisma repositories against the seeded database",
     expect(user).toMatchObject({ name: "Nima Daneshvar", role: "AGENCY_ADMIN", agencyName: "Daneshvar Properties" });
     expect(await core.account.verifyCredentials("nima@daneshvar.example", "wrong-password")).toBeNull();
     expect(await core.account.verifyCredentials("nobody@daneshvar.example", "datum-demo-2025")).toBeNull();
+    const platform = await core.account.verifyCredentials("platform@datum.example", "datum-demo-2025");
+    expect(platform).toMatchObject({ role: "PLATFORM_ADMIN", agencyId: null, name: "Darya Tehrani" });
+  });
+
+  it("reads the editor's model detail, edits labels and settings, and removes a model with its files", async () => {
+    const daneshvar = await core.agency.findBySlug("daneshvar-properties");
+    const iran = await iranMarket();
+    if (!daneshvar) throw new Error("agency missing");
+    const editor = await core.workspace.editor(daneshvar.id, "D-1042");
+    expect(editor?.modelDetail).not.toBeNull();
+    const detail = editor?.modelDetail;
+    if (!detail) throw new Error("model detail missing");
+    expect(detail).toMatchObject({ status: "READY", fileName: "sarvgharbi-v3.glb", revision: 3, levelsCount: 6, fallbackRule: "STILLS_PDF" });
+    expect(detail.levels).toHaveLength(6);
+    expect(detail.levels[0]).toMatchObject({ levelIndex: 1, nodeName: "L01_Storey", storeyLabel: "LEVEL 01", unitsCount: 2, areaM2: 185 });
+    expect(detail.revisions).toEqual([]);
+
+    const firstLabel = detail.levels[0]?.storeyLabel ?? "";
+    expect(await core.workspace.saveModelLabels(daneshvar.id, "D-1042", [{ levelIndex: 1, storeyLabel: "Ground · lobby" }])).toBe(true);
+    let edited = await core.workspace.editor(daneshvar.id, "d-1042");
+    expect(edited?.modelDetail?.levels[0]?.storeyLabel).toBe("Ground · lobby");
+    expect(await core.workspace.saveModelSettings(daneshvar.id, "D-1042", { defaultPreset: "plan", fallbackRule: "HIDE" })).toEqual({ ok: true });
+    edited = await core.workspace.editor(daneshvar.id, "D-1042");
+    expect(edited?.modelDetail).toMatchObject({ fallbackRule: "HIDE" });
+    expect(edited?.modelDetail?.defaultView).toMatchObject({ preset: "plan" });
+    // Restore the seed state so later suites (client e2e, screenshots) see LEVEL 01 + the default rule.
+    await core.workspace.saveModelLabels(daneshvar.id, "D-1042", [{ levelIndex: 1, storeyLabel: firstLabel }]);
+    await core.workspace.saveModelSettings(daneshvar.id, "D-1042", { defaultPreset: "exterior", fallbackRule: "STILLS_PDF" });
+
+    // Remove model on a fresh draft whose files live in a temp storage root.
+    const mina = await db.user.findFirstOrThrow({ where: { email: "mina@daneshvar.example" } });
+    const district = (await core.workspace.districts(iran.id))[0];
+    if (!district) throw new Error("district missing");
+    const storageRoot = await mkdtemp(join(tmpdir(), "datum-core-model-"));
+    const storage = createLocalFileStorage({ root: storageRoot, secret: "test-secret" });
+    const workspaceCore = createCore(db, { storage });
+    const created = await workspaceCore.workspace.createDraft(daneshvar.id, mina.id, {
+      streetAddress: "No. 5, Model Removal Test",
+      neighborhood: undefined,
+      unitLabel: undefined,
+      postalCode: undefined,
+      dealType: "SALE",
+      districtId: district.id,
+      areaM2: 90,
+      bedrooms: 1,
+      bathrooms: 1,
+    });
+    try {
+      const property = await db.property.findFirstOrThrow({ where: { ref: created.ref } });
+      const modelKey = `models/${created.ref}/r1/model.glb`;
+      const posterKey = `models/${created.ref}/r1/poster.jpg`;
+      const oldModelKey = `models/${created.ref}/r0/model.glb`;
+      await storage.put(modelKey, new Uint8Array([1, 2, 3]), "model/gltf-binary");
+      await storage.put(posterKey, new Uint8Array([4, 5]), "image/jpeg");
+      await storage.put(oldModelKey, new Uint8Array([6]), "model/gltf-binary");
+      const modelRow = await db.propertyModel.create({
+        data: {
+          propertyId: property.id,
+          status: "READY",
+          fileName: "test.glb",
+          storageKey: modelKey,
+          posterKey,
+          captureKeys: [],
+          fileSizeBytes: 3,
+          revision: 1,
+          triangles: 100,
+          levelsCount: 1,
+        },
+      });
+      await db.modelLevel.create({ data: { modelId: modelRow.id, nodeName: "L01_Massing", levelIndex: 1, storeyLabel: "LEVEL 01" } });
+      await db.modelRevision.create({
+        data: {
+          propertyId: property.id,
+          modelId: modelRow.id,
+          revision: 0,
+          fileName: "old.glb",
+          storageKey: oldModelKey,
+          fileSizeBytes: 1,
+          status: "READY",
+        },
+      });
+      expect(await workspaceCore.workspace.removeModel(daneshvar.id, created.ref)).toBe(true);
+      expect((await workspaceCore.workspace.editor(daneshvar.id, created.ref))?.modelDetail).toBeNull();
+      expect(await storage.get(modelKey)).toBeNull();
+      expect(await storage.get(posterKey)).toBeNull();
+      expect(await storage.get(oldModelKey)).toBeNull();
+      expect(await db.modelRevision.count({ where: { propertyId: property.id } })).toBe(0);
+    } finally {
+      await db.property.deleteMany({ where: { ref: created.ref } });
+      await rm(storageRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("platform admin lists agencies and markets, toggles agency status and hides disabled deal types from the client queries", async () => {
+    const agencies = await core.platform.agencies();
+    expect(agencies).toHaveLength(2);
+    const daneshvarRow = agencies.find((agency) => agency.slug === "daneshvar-properties");
+    const sarvRow = agencies.find((agency) => agency.slug === "sarv-estates");
+    if (!daneshvarRow || !sarvRow) throw new Error("agencies missing");
+    expect(daneshvarRow).toMatchObject({ status: "VERIFIED", cityName: "Tehran", countryName: "Iran", usersCount: 4, listingsCount: 11 });
+    expect(sarvRow).toMatchObject({ usersCount: 3, listingsCount: 3 });
+
+    expect(await core.platform.setAgencyStatus(daneshvarRow.id, "SUSPENDED")).toBe(true);
+    let listing = await core.property.getByRef((await iranMarket()).id, "D-1042");
+    expect(listing?.agencyStatus).toBe("SUSPENDED");
+    expect(await core.platform.setAgencyStatus(daneshvarRow.id, "VERIFIED")).toBe(true);
+    listing = await core.property.getByRef((await iranMarket()).id, "D-1042");
+    expect(listing?.agencyStatus).toBe("VERIFIED");
+
+    const markets = await core.platform.markets();
+    expect(markets.map((market) => market.code)).toEqual(["ir", "tr"]);
+    const iranRow = markets.find((market) => market.code === "ir");
+    const turkeyRow = markets.find((market) => market.code === "tr");
+    if (!iranRow || !turkeyRow) throw new Error("markets missing");
+    expect(iranRow).toMatchObject({ currency: "IRT", currencyMinorUnits: 0, direction: "RTL", enabledDealTypes: ["SALE", "RENT", "PRE_SALE", "EXCHANGE"], listingsCount: 14 });
+    expect(turkeyRow.enabledDealTypes).not.toContain("EXCHANGE");
+
+    const iran = await iranMarket();
+    try {
+      expect(
+        await core.platform.updateMarket(iranRow.id, {
+          currency: iranRow.currency,
+          currencyLabel: iranRow.currencyLabel,
+          currencyMinorUnits: iranRow.currencyMinorUnits,
+          defaultLocale: iranRow.defaultLocale,
+          direction: iranRow.direction,
+          enabledDealTypes: ["SALE", "RENT", "PRE_SALE"],
+          mapProvider: iranRow.mapProvider,
+          isActive: iranRow.isActive,
+          position: iranRow.position,
+        }),
+      ).toBe(true);
+      const search = await core.property.search(iran.id, {});
+      expect(search.listings.map((card) => card.ref)).not.toContain("D-1050");
+      expect(search.listings).toHaveLength(11);
+      expect(await core.property.counts(iran.id)).toMatchObject({ published: 11 });
+      expect(await core.property.listPublished(iran.id)).toHaveLength(11);
+      const explicitExchange = await core.property.search(iran.id, { deal: "EXCHANGE" });
+      expect(explicitExchange.listings).toEqual([]);
+    } finally {
+      await core.platform.updateMarket(iranRow.id, {
+        currency: iranRow.currency,
+        currencyLabel: iranRow.currencyLabel,
+        currencyMinorUnits: iranRow.currencyMinorUnits,
+        defaultLocale: iranRow.defaultLocale,
+        direction: iranRow.direction,
+        enabledDealTypes: iranRow.enabledDealTypes,
+        mapProvider: iranRow.mapProvider,
+        isActive: iranRow.isActive,
+        position: iranRow.position,
+      });
+    }
+    expect((await core.property.search(iran.id, {})).listings).toHaveLength(12);
   });
 });

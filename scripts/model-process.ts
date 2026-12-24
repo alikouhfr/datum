@@ -278,7 +278,7 @@ const renderStills = async (
   return { exterior, street, plan };
 };
 
-const processModel = async (ref: string, glbPath: string, browser: Browser): Promise<ProcessResult> => {
+const processModel = async (ref: string, glbPath: string, browser: Browser, replace = false): Promise<ProcessResult> => {
   const fileName = basename(glbPath);
   const property = await db.property.findUnique({
     where: { ref },
@@ -287,7 +287,8 @@ const processModel = async (ref: string, glbPath: string, browser: Browser): Pro
   if (!property) throw new Error(`No property with ref ${ref}`);
 
   const sourceBytes = new Uint8Array(await readFile(glbPath));
-  let model = property.model;
+  const existing = property.model;
+  let model = existing;
   if (!model) {
     model = await db.propertyModel.create({
       data: {
@@ -302,9 +303,32 @@ const processModel = async (ref: string, glbPath: string, browser: Browser): Pro
       include: { levels: true },
     });
   } else {
+    // --replace bumps the revision and archives the previous row; reprocessing without it
+    // (model:process --all) overwrites the same r{n} folder in place.
+    const nextRevision = replace ? existing.revision + 1 : existing.revision;
+    if (replace) {
+      await db.modelRevision.create({
+        data: {
+          propertyId: property.id,
+          modelId: existing.id,
+          revision: existing.revision,
+          fileName: existing.fileName,
+          storageKey: existing.storageKey,
+          sourceKey: existing.sourceKey,
+          posterKey: existing.posterKey,
+          ...(existing.captureKeys === null ? {} : { captureKeys: existing.captureKeys }),
+          fileSizeBytes: existing.fileSizeBytes,
+          triangles: existing.triangles,
+          levelsCount: existing.levelsCount,
+          status: existing.status,
+          failureReason: existing.failureReason,
+          processedAt: existing.processedAt,
+        },
+      });
+    }
     model = await db.propertyModel.update({
-      where: { id: model.id },
-      data: { status: "PROCESSING", fileName, failureReason: null },
+      where: { id: existing.id },
+      data: { status: "PROCESSING", fileName, failureReason: null, revision: nextRevision },
       include: { levels: true },
     });
   }
@@ -468,14 +492,19 @@ const processModel = async (ref: string, glbPath: string, browser: Browser): Pro
   };
 };
 
-const parseArgs = (argv: string[]): { all: boolean; glbPath?: string; ref?: string } => {
+const parseArgs = (argv: string[]): { all: boolean; glbPath?: string; ref?: string; replace: boolean } => {
   let all = false;
   let glbPath: string | undefined;
   let ref: string | undefined;
+  let replace = false;
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index] ?? "";
     if (arg === "--all") {
       all = true;
+      continue;
+    }
+    if (arg === "--replace") {
+      replace = true;
       continue;
     }
     if (arg === "--ref") {
@@ -489,7 +518,7 @@ const parseArgs = (argv: string[]): { all: boolean; glbPath?: string; ref?: stri
     }
     if (!arg.startsWith("--")) glbPath = arg;
   }
-  return { all, glbPath, ref };
+  return { all, glbPath, ref, replace };
 };
 
 const main = async (): Promise<void> => {
@@ -507,7 +536,7 @@ const main = async (): Promise<void> => {
       "model.process": async (payload) => {
         const ref = payload["ref"] ?? "";
         const glbPath = payload["glbPath"] ?? "";
-        const result = await processModel(ref, glbPath, browser);
+        const result = await processModel(ref, glbPath, browser, payload["replace"] === "1");
         results.push(result);
         console.log(JSON.stringify(result));
       },
@@ -536,7 +565,11 @@ const main = async (): Promise<void> => {
       }
       const glbPath = resolve(process.cwd(), args.glbPath);
       if (!existsSync(glbPath)) throw new Error(`No such GLB: ${args.glbPath}`);
-      await queue.enqueue("model.process", { ref: args.ref.toUpperCase(), glbPath });
+      await queue.enqueue("model.process", {
+        ref: args.ref.toUpperCase(),
+        glbPath,
+        ...(args.replace ? { replace: "1" } : {}),
+      });
       await queue.drain();
     }
 
