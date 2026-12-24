@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, PropsWithChildren } from "react";
 import { cn } from "../lib/cn";
 
 export type ButtonVariant = "default" | "primary" | "quiet";
@@ -46,11 +46,13 @@ export const buttonClass = ({
     className,
   );
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  block?: boolean;
-};
+export type ButtonProps = PropsWithChildren<
+  ButtonHTMLAttributes<HTMLButtonElement> & {
+    variant?: ButtonVariant;
+    size?: ButtonSize;
+    block?: boolean;
+  }
+>;
 
 export const Button = ({
   variant = "default",

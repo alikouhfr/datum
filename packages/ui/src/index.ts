@@ -9,6 +9,8 @@ export type { FieldProps } from "./components/Field";
 export { Input, inputClass } from "./components/Input";
 export type { InputProps } from "./components/Input";
 export { Select } from "./components/Select";
+export { Textarea } from "./components/Textarea";
+export type { TextareaProps } from "./components/textarea.types";
 export type { SelectProps } from "./components/Select";
 export { Checkbox } from "./components/Checkbox";
 export type { CheckboxProps } from "./components/Checkbox";

@@ -1,3 +1,6 @@
+# generated: copied from node_modules/maplibre-gl/dist by scripts/sync-maplibre-worker.mjs
+apps/client/public/maplibre/
+
 # dependencies
 node_modules/
 

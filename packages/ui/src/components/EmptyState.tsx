@@ -1,12 +1,11 @@
-import type { ReactNode } from "react";
+import type { PropsWithChildren, ReactNode } from "react";
 import { cn } from "../lib/cn";
 
-export type EmptyStateProps = {
+export type EmptyStateProps = PropsWithChildren<{
   title: string;
-  children?: ReactNode;
   action?: ReactNode;
   className?: string;
-};
+}>;
 
 export const EmptyState = ({ title, children, action, className }: EmptyStateProps) => (
   <div className={cn("border-t border-ink py-8", className)}>

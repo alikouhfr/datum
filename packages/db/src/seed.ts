@@ -9,6 +9,16 @@ if (!databaseUrl) throw new Error("DATABASE_URL is missing from the repo-root .e
 
 const db = createDb(databaseUrl);
 
+// The walk distance from the listing sets where the metro marker sits on the map:
+// offset the pin by that many metres on a south-west bearing so the marker lands at
+// the right scale without inventing station coordinates the seed does not own.
+const offsetFrom = (lat: number, lng: number, meters: number, bearingDeg = 235): { lat: number; lng: number } => {
+  const rad = (bearingDeg * Math.PI) / 180;
+  const dLat = (meters * Math.cos(rad)) / 111_320;
+  const dLng = (meters * Math.sin(rad)) / (111_320 * Math.cos((lat * Math.PI) / 180));
+  return { lat: Number((lat + dLat).toFixed(6)), lng: Number((lng + dLng).toFixed(6)) };
+};
+
 type Deal = "SALE" | "RENT" | "PRE_SALE" | "EXCHANGE";
 type ListingStatusSeed = "PUBLISHED" | "DRAFT";
 type ModelSeed =
@@ -150,7 +160,7 @@ const listings: Seed[] = [
   {
     ref: "D-1050", streetAddress: "No. 14, Vanak Circle", neighborhood: "Vanak", districtNo: 6,
     areaM2: 150, bedrooms: 3, bathrooms: 2, floor: 2, floorsTotal: 5, builtYear: 2011, dealType: "EXCHANGE",
-    price: 2_400_000_000, exchangeNote: "Will accept a two-bedroom apartment in District 2 or 3; the difference is discussed after viewing.",
+    price: 2_400_000_000, exchangeNote: "Will accept a two-bedroom apartment in District 2 or 3; the difference is paid in cash at transfer.",
     parking: 1, storage: 1, facing: "South", serviceCharge: 850_000,
     status: "PUBLISHED", views: 37, updated: "2025-12-22", latitude: 35.7575, longitude: 51.4106,
     metro: { name: "Vanak", min: 2, dist: 150 }, agent: "mina", agency: "daneshvar",
@@ -263,6 +273,7 @@ const main = async () => {
     const updatedAt = atTehran(seed.updated);
     const createdAt = new Date(updatedAt.getTime() - 12 * 86_400_000);
     const publishedAt = seed.status === "PUBLISHED" ? updatedAt : null;
+    const metroPoint = offsetFrom(seed.latitude, seed.longitude, seed.metro.dist);
 
     const property = await db.property.create({
       data: {
@@ -281,6 +292,8 @@ const main = async () => {
         metroName: seed.metro.name,
         metroWalkMin: seed.metro.min,
         metroDistanceM: seed.metro.dist,
+        metroLat: metroPoint.lat,
+        metroLng: metroPoint.lng,
         areaM2: seed.areaM2,
         bedrooms: seed.bedrooms,
         bathrooms: seed.bathrooms,

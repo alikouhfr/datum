@@ -1,21 +1,16 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactElement } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { IconChevronDown } from "@tabler/icons-react";
 import { cn } from "@datum/ui";
-import type { MarketOption } from "@/types/market";
-
-export type MarketPickerProps = {
-  markets: MarketOption[];
-  current: string;
-};
+import type { MarketPickerProps } from "./marketPicker.types";
 
 // Listbox pattern: focus stays on the trigger, aria-activedescendant marks the
 // highlighted option, Enter chooses, Escape closes. The choice writes the remember
 // cookie the root resolver reads and navigates to that market's home.
-export const MarketPicker = ({ markets, current }: MarketPickerProps) => {
+export const MarketPicker = ({ markets, current }: MarketPickerProps): ReactElement => {
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);

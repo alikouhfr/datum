@@ -1,10 +1,10 @@
 import { IconChevronRight } from "@tabler/icons-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { PropsWithChildren, ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 const rowGrid =
-  "grid grid-cols-[28px_minmax(0,1fr)_124px_40px] items-center gap-3 min-[961px]:grid-cols-[34px_minmax(0,1fr)_88px_132px_46px] min-[1181px]:grid-cols-[40px_minmax(0,1fr)_96px_150px_48px]";
+  "grid grid-cols-[28px_minmax(0,1fr)_124px_32px] items-center gap-3 min-[961px]:grid-cols-[36px_minmax(0,1fr)_88px_132px_46px] min-[1181px]:grid-cols-[40px_minmax(0,1fr)_96px_150px_48px]";
 
 export type LedgerHeadProps = {
   listingLabel?: string;
@@ -35,6 +35,8 @@ export type LedgerRowProps = {
   area?: ReactNode;
   priceSub?: string;
   selected?: boolean;
+  rowId?: string;
+  onHover?: () => void;
   className?: string;
 };
 
@@ -47,11 +49,13 @@ export const LedgerRow = ({
   area,
   priceSub,
   selected = false,
+  rowId,
+  onHover,
   className,
 }: LedgerRowProps) => {
   const content = (
     <>
-      <span className="data flex items-center gap-0.5 ps-2.5 text-ink-3">
+      <span className="data flex items-center gap-0.5 ps-0 text-ink-3 min-[961px]:ps-2.5">
         <span aria-hidden className={cn("inline-block size-2 shrink-0", selected ? "bg-accent" : "bg-transparent")} />
         {index}
       </span>
@@ -79,18 +83,26 @@ export const LedgerRow = ({
   );
 
   return href ? (
-    <Link href={href} aria-current={selected ? "true" : undefined} className={classes}>
+    <Link
+      href={href}
+      id={rowId}
+      onMouseEnter={onHover}
+      onFocus={onHover}
+      aria-current={selected ? "true" : undefined}
+      className={classes}
+    >
       {content}
     </Link>
   ) : (
-    <div className={classes}>{content}</div>
+    <div id={rowId} onMouseEnter={onHover} onFocus={onHover} className={classes}>
+      {content}
+    </div>
   );
 };
 
-export type LedgerTableProps = {
-  children: ReactNode;
+export type LedgerTableProps = PropsWithChildren<{
   className?: string;
-};
+}>;
 
 export const LedgerTable = ({ children, className }: LedgerTableProps) => (
   <div className={cn("border-t border-ink", className)}>{children}</div>

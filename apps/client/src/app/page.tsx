@@ -1,6 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getCore } from "@/lib/core";
+import { getCore } from "@/shared/lib/core";
 
 // `/` resolves the market (remember cookie, edge country header, Accept-Language,
 // then position order) and redirects to that market's home.

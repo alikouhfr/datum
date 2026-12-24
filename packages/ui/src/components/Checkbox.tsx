@@ -1,10 +1,8 @@
 import { IconCheck } from "@tabler/icons-react";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { InputHTMLAttributes, PropsWithChildren } from "react";
 import { cn } from "../lib/cn";
 
-export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
-  children?: ReactNode;
-};
+export type CheckboxProps = PropsWithChildren<Omit<InputHTMLAttributes<HTMLInputElement>, "type">>;
 
 export const Checkbox = ({ children, className, ...props }: CheckboxProps) => (
   <label

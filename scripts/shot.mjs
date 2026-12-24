@@ -11,7 +11,10 @@ if (!url || !out) {
 
 const width = Number(widthArg);
 const height = Number(heightArg);
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({
+  channel: "chrome",
+  args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+});
 const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
 const problems = [];
 page.on("console", (message) => {
@@ -21,6 +24,25 @@ page.on("pageerror", (error) => problems.push(`pageerror: ${error.message}`));
 
 const response = await page.goto(url, { waitUntil: "networkidle" });
 await page.evaluate(() => document.fonts.ready);
+// Give a map on the page its first tiles before the frame is captured.
+const hasMap = await page.locator("[data-map-state]").count();
+if (hasMap > 0) {
+  await page
+    .locator("[data-map-state]")
+    .first()
+    .waitFor({ state: "visible" });
+  await page
+    .waitForFunction(
+      () => {
+        const nodes = Array.from(document.querySelectorAll("[data-map-state]"));
+        return nodes.length > 0 && nodes.every((node) => node.getAttribute("data-map-state") !== "loading");
+      },
+      null,
+      { timeout: 15000 },
+    )
+    .catch(() => {});
+  await page.waitForTimeout(1600);
+}
 const metrics = await page.evaluate(() => ({
   scrollHeight: document.documentElement.scrollHeight,
   scrollWidth: document.documentElement.scrollWidth,

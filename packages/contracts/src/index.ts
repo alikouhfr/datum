@@ -20,6 +20,8 @@ export type {
 } from "./enums";
 export { countryCodeSchema, countrySchema } from "./country";
 export type { CountryConfig } from "./country";
+export { inquiryInputSchema, inquiryStatusSchema } from "./inquiry";
+export type { InquiryInput, InquiryStatus } from "./inquiry";
 export {
   minorUnitsSchema,
   parsePropertyFilters,
@@ -30,6 +32,7 @@ export {
 export type { PropertyDto, PropertyFilters, PropertySort } from "./property";
 export { formatMoney } from "./money";
 export type { MoneyInput } from "./money";
+export { majorToMinorText, minorToMajorText } from "./price-input";
 export { compactDealPriceLines, dealPriceLines } from "./deal-price";
 export type { CompactDealPriceLines, DealPriceInput, DealPriceLines, MoneySpec } from "./deal-price";
 export { buildOpenApiDocument } from "./openapi-document";

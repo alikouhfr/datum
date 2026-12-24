@@ -219,6 +219,8 @@ model Property {
   metroName      String?     @db.VarChar(80)
   metroWalkMin   Int?
   metroDistanceM Int?
+  metroLat       Float?
+  metroLng       Float?
 
   // Measured facts
   areaM2      Decimal @db.Decimal(10, 2)

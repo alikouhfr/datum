@@ -1,0 +1,161 @@
+/* Map surface for @datum/maps. Two-class selectors beat .maplibregl-map's own
+   position rule (see web-map-rendering skill). Consumer gives the wrapper a height. */
+
+.datum-map {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  background: #dfe2db;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.datum-map > .datum-map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.datum-map .maplibregl-canvas {
+  filter: saturate(0.42) contrast(1.03) brightness(1.01);
+}
+
+.datum-map-zoom {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+}
+
+.datum-map-zoom button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: var(--raise);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r, 2px);
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.datum-map-zoom button:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.datum-map-zoom button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.datum-map-attr {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  z-index: 3;
+  background: rgba(242, 243, 238, 0.88);
+  padding: 3px 7px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.datum-map-offline {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 6px 10px;
+  background: rgba(242, 243, 238, 0.94);
+  border-inline-end: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  font-family: var(--family-data);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.datum-pin {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--ink);
+  border-radius: 1px;
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.datum-pin-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  display: block;
+}
+
+.datum-pin:hover .datum-pin-dot,
+.datum-pin[data-active="true"] .datum-pin-dot {
+  background: var(--ink);
+}
+
+.datum-pin[data-active="true"],
+.datum-pin[aria-current="true"] {
+  background: var(--accent);
+}
+
+.datum-pin-tag {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--family-data);
+  font-size: 12px;
+  padding: 3px 7px;
+  white-space: nowrap;
+  display: none;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.datum-pin:hover .datum-pin-tag,
+.datum-pin[data-active="true"] .datum-pin-tag,
+.datum-pin[aria-current="true"] .datum-pin-tag {
+  display: block;
+}
+
+.datum-map-metro {
+  display: block;
+  position: relative;
+  width: 10px;
+  height: 10px;
+}
+
+.datum-map-metro-dot {
+  position: absolute;
+  inset: 0;
+  background: var(--ink-3);
+  border: 1px solid var(--sheet);
+  transform: rotate(45deg);
+}
+
+.datum-map-metro-tag {
+  position: absolute;
+  left: 14px;
+  top: -8px;
+  white-space: nowrap;
+  background: var(--sheet);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  font-family: var(--family-data);
+  font-size: 11.5px;
+  padding: 2px 6px;
+}

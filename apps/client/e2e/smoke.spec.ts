@@ -6,9 +6,11 @@ test("/ resolves to the Iran market home with the seeded inventory", async ({ pa
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page).toHaveTitle(/Datum/);
   await expect(page.getByText("12 published listings in Iran")).toBeVisible();
-  await expect(page.getByText("No. 12, Sarv-e Gharbi Alley")).toBeVisible();
-  await expect(page.getByText("2.4 B difference")).toBeVisible();
-  await expect(page.getByText("No monthly payment")).toBeVisible();
+  await expect(page.getByRole("searchbox")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the listing" })).toBeVisible();
+  await expect(page.getByText("No. 12, Sarv-e Gharbi Alley").first()).toBeVisible();
+  await expect(page.getByText("2.4 B difference", { exact: true })).toBeVisible();
+  await expect(page.getByText("No monthly payment", { exact: true })).toBeVisible();
 });
 
 test("tokens and Archivo are live on the market home", async ({ page }) => {
@@ -74,7 +76,7 @@ test("an unknown market code shows the not-found page", async ({ page }) => {
   // request-time market lookup; Next marks the streamed page noindex. See docs/QA.md.
   const response = await page.goto("/xx");
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { level: 1, name: "This market does not exist" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "This page does not exist" })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
@@ -87,9 +89,19 @@ test("system sheet still renders its sections", async ({ page }) => {
   }
 });
 
-test("390 px has no horizontal scroll on /ir, /tr and /style", async ({ page }) => {
+test("390 px has no horizontal scroll across the market routes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/ir", "/tr", "/style"]) {
+  for (const path of [
+    "/ir",
+    "/ir/search",
+    "/ir/search?deal=RENT",
+    "/ir/property/D-1042",
+    "/ir/property/D-1050",
+    "/ir/agency/daneshvar-properties",
+    "/tr",
+    "/tr/search",
+    "/style",
+  ]) {
     await page.goto(path);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

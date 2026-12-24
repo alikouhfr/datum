@@ -12,6 +12,8 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     channel: "chrome",
     trace: "retain-on-failure",
+    // MapLibre needs WebGL; installed Chrome in CI-less runs gets software GL here.
+    launchOptions: { args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] },
   },
   webServer: {
     command: "bun run start",

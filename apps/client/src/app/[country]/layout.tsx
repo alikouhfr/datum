@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getMarketByCode } from "@/lib/markets";
+import { getMarketByCode } from "@/shared/lib/markets";
 
 // Every market route sits under /{country}. Unknown or inactive codes are a 404.
 // Text direction follows the UI language, not the market: the copy is English (LTR)

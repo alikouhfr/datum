@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, PropsWithChildren } from "react";
 import { cn } from "../lib/cn";
 
 export type LinkVariant = "default" | "accent" | "quiet";
@@ -18,9 +18,11 @@ export type LinkClassOptions = {
 export const linkClass = ({ variant = "default", className }: LinkClassOptions = {}): string =>
   cn(variants[variant], className);
 
-export type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
-  variant?: LinkVariant;
-};
+export type LinkProps = PropsWithChildren<
+  AnchorHTMLAttributes<HTMLAnchorElement> & {
+    variant?: LinkVariant;
+  }
+>;
 
 // Plain anchor for static hrefs; apps use linkClass() on next/link.
 export const Link = ({ variant = "default", className, children, ...props }: LinkProps) => (

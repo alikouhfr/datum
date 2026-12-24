@@ -1,15 +1,14 @@
-import type { ReactNode } from "react";
+import type { PropsWithChildren } from "react";
 import { cn } from "../lib/cn";
 
 export type TagTone = "neutral" | "ok" | "warn" | "danger" | "accent" | "muted";
 
-export type TagProps = {
-  children: ReactNode;
+export type TagProps = PropsWithChildren<{
   tone?: TagTone;
   plain?: boolean;
   solid?: boolean;
   className?: string;
-};
+}>;
 
 const tones: Record<TagTone, string> = {
   neutral: "border-ink-2/30 bg-ink-2/10 text-ink-2",

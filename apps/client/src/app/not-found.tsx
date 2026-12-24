@@ -5,10 +5,10 @@ const NotFound = () => (
   <main className="page flex min-h-svh flex-1 flex-col justify-center py-16">
     <Brand href="/" />
     <p className="label mt-10">404</p>
-    <h1 className="d2 mt-2">This market does not exist</h1>
+    <h1 className="d2 mt-2">This page does not exist</h1>
     <p className="lead mt-3">
-      The market code in the address is unknown or not active yet. Go back to the home market to
-      pick another one.
+      The address is unknown, or the page is not available in this market. Go back to the home
+      market to pick another one.
     </p>
     <div className="mt-7">
       <NextLink href="/" className={buttonClass({ variant: "primary" })}>

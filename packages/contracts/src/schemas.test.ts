@@ -116,6 +116,7 @@ describe("openapi document", () => {
       "Country",
       "Property",
       "PropertyFilters",
+      "InquiryInput",
       "ErrorEnvelope",
       "ErrorCode",
     ]);

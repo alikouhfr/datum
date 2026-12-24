@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { countrySchema } from "./country";
 import { ERROR_CODES, errorEnvelopeSchema } from "./errors";
+import { inquiryInputSchema } from "./inquiry";
 import { propertyDtoSchema, propertyFiltersSchema } from "./property";
 
 const jsonSchema = (schema: z.ZodType): Record<string, unknown> => {
@@ -25,6 +26,7 @@ export const buildOpenApiDocument = () => ({
       Country: jsonSchema(countrySchema),
       Property: jsonSchema(propertyDtoSchema),
       PropertyFilters: jsonSchema(propertyFiltersSchema),
+      InquiryInput: jsonSchema(inquiryInputSchema),
       ErrorEnvelope: jsonSchema(errorEnvelopeSchema),
       ErrorCode: { type: "string", enum: [...ERROR_CODES] },
     },

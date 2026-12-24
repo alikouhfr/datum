@@ -53,7 +53,7 @@ export const propertyDtoSchema = z.object({
 
 export type PropertyDto = z.infer<typeof propertyDtoSchema>;
 
-export const propertySortSchema = z.enum(["newest", "price-asc", "price-desc", "area-desc", "ppsqm-asc"]);
+export const propertySortSchema = z.enum(["newest", "ppsqm-asc", "area-desc", "model-first"]);
 export type PropertySort = z.infer<typeof propertySortSchema>;
 
 export const propertyFiltersSchema = z.object({

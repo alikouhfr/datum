@@ -1,39 +1,4 @@
 import NextLink from "next/link";
-import type { ReactNode } from "react";
-import {
-  IconAlertTriangle,
-  IconArrowRight,
-  IconBuilding,
-  IconBuildingCommunity,
-  IconCalendar,
-  IconChartBar,
-  IconCheck,
-  IconChevronLeft,
-  IconChevronRight,
-  IconCircleCheck,
-  IconClock,
-  IconCompass,
-  IconCube,
-  IconDownload,
-  IconExternalLink,
-  IconEye,
-  IconFileText,
-  IconFilter,
-  IconMapPin,
-  IconMessageCircle,
-  IconPencil,
-  IconPhone,
-  IconPhoto,
-  IconRefresh,
-  IconRulerMeasure,
-  IconSearch,
-  IconSettings,
-  IconShare2,
-  IconSortDescending,
-  IconTrash,
-  IconUpload,
-  IconUsers,
-} from "@tabler/icons-react";
 import {
   BarList,
   Brand,
@@ -60,107 +25,10 @@ import {
   buttonClass,
   linkClass,
 } from "@datum/ui";
-
-const toman = { minorUnits: 0, label: "Toman" };
-const iconProps = { size: 16, stroke: 1.75, "aria-hidden": true } as const;
-
-const SheetSection = ({
-  id,
-  title,
-  note,
-  children,
-}: {
-  id: string;
-  title: string;
-  note: string;
-  children: ReactNode;
-}) => (
-  <section aria-labelledby={`${id}-h`} className="pt-12">
-    <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4 border-t border-ink pt-3">
-      <h2
-        id={`${id}-h`}
-        className="m-0 text-[20px] tracking-[-0.01em] [font-stretch:106%] [font-weight:600]"
-      >
-        {title}
-      </h2>
-      <p className="small m-0">{note}</p>
-    </div>
-    {children}
-  </section>
-);
-
-const SpecRow = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="grid grid-cols-1 items-baseline gap-1 border-b border-line py-3 min-[701px]:grid-cols-[160px_minmax(0,1fr)] min-[701px]:gap-4">
-    <span className="label">{label}</span>
-    <span className="text-[14px] leading-[1.5] text-ink-2">{children}</span>
-  </div>
-);
-
-const Swatch = ({
-  label,
-  hex,
-  role,
-  bg,
-  fg,
-  border,
-  children,
-}: {
-  label: string;
-  hex: string;
-  role: string;
-  bg: string;
-  fg: string;
-  border?: string;
-  children?: ReactNode;
-}) => (
-  <div className="border-b border-line py-4 pe-4">
-    <div
-      className="data mb-2.5 grid h-20 place-items-center border px-2 text-center"
-      style={{ background: bg, color: fg, borderColor: border ?? "var(--ink)" }}
-    >
-      {children}
-    </div>
-    <h3 className="m-0 mb-0.5 text-[14px] [font-weight:600]">{label}</h3>
-    <p className="m-0 text-[12px] text-ink-3">
-      {hex} · {role}
-    </p>
-  </div>
-);
-
-const iconSet: { name: string; Icon: typeof IconSearch }[] = [
-  { name: "search", Icon: IconSearch },
-  { name: "map-pin", Icon: IconMapPin },
-  { name: "cube", Icon: IconCube },
-  { name: "building", Icon: IconBuilding },
-  { name: "building-community", Icon: IconBuildingCommunity },
-  { name: "chart-bar", Icon: IconChartBar },
-  { name: "users", Icon: IconUsers },
-  { name: "settings", Icon: IconSettings },
-  { name: "message-circle", Icon: IconMessageCircle },
-  { name: "chevron-right", Icon: IconChevronRight },
-  { name: "chevron-left", Icon: IconChevronLeft },
-  { name: "arrow-right", Icon: IconArrowRight },
-  { name: "check", Icon: IconCheck },
-  { name: "circle-check", Icon: IconCircleCheck },
-  { name: "alert-triangle", Icon: IconAlertTriangle },
-  { name: "upload", Icon: IconUpload },
-  { name: "download", Icon: IconDownload },
-  { name: "refresh", Icon: IconRefresh },
-  { name: "external-link", Icon: IconExternalLink },
-  { name: "phone", Icon: IconPhone },
-  { name: "share-2", Icon: IconShare2 },
-  { name: "compass", Icon: IconCompass },
-  { name: "ruler-measure", Icon: IconRulerMeasure },
-  { name: "calendar", Icon: IconCalendar },
-  { name: "eye", Icon: IconEye },
-  { name: "filter", Icon: IconFilter },
-  { name: "sort-descending", Icon: IconSortDescending },
-  { name: "clock", Icon: IconClock },
-  { name: "photo", Icon: IconPhoto },
-  { name: "file-text", Icon: IconFileText },
-  { name: "trash", Icon: IconTrash },
-  { name: "pencil", Icon: IconPencil },
-];
+import { SheetSection } from "./_components/SheetSection";
+import { SpecRow } from "./_components/SpecRow";
+import { Swatch } from "./_components/Swatch";
+import { iconProps, iconSet, toman } from "./_lib/styleSheet";
 
 const Page = () => (
   <>

@@ -1,2 +1,2 @@
-// Placeholder. Filled in the phase named in docs/proposal/02-phases.md.
-export {};
+export { MapView } from "./components/MapView";
+export type { MapPin, MapViewProps, MetroPoint } from "./types";

@@ -1,0 +1,85 @@
+import type { ReactElement } from "react";
+import NextLink from "next/link";
+import { EmptyState, buttonClass } from "@datum/ui";
+import { MarketFooter } from "../_components/MarketFooter";
+import { MarketHeader } from "../_components/MarketHeader";
+import { SearchControls } from "./_components/SearchControls";
+import { SearchExplorer } from "./_components/SearchExplorer";
+import { loadSearchData } from "./_lib/searchData";
+
+export const instant = false;
+
+const Page = async ({ params, searchParams }: PageProps<"/[country]/search">): Promise<ReactElement> => {
+  const [{ country }, raw] = await Promise.all([params, searchParams]);
+  const data = await loadSearchData(country, raw);
+  const { market, markets, filters, counts, listings, pins, districts, dealOptions, sortOptions, priceMajor, hasActiveFilters } = data;
+  const money = { minorUnits: market.currencyMinorUnits, label: market.currencyLabel };
+
+  return (
+    <>
+      <MarketHeader market={market} markets={markets} active="search" />
+
+      <main className="page flex-1">
+        <section className="pt-14 pb-6">
+          <p className="label">Search · {market.name}</p>
+          <h1 className="d2 mt-2">Find by what is measured.</h1>
+          <p className="lead mt-3">
+            {counts.published === 0
+              ? `${market.name} has no published listings yet.`
+              : `${listings.length} of ${counts.published} published listings match.`}
+          </p>
+        </section>
+
+        {counts.published > 0 ? (
+          <SearchControls
+            marketCode={market.code}
+            currencyLabel={money.label}
+            minorUnits={money.minorUnits}
+            filters={filters}
+            districts={districts}
+            dealOptions={dealOptions}
+            sortOptions={sortOptions}
+            priceMajor={priceMajor}
+            hasActiveFilters={hasActiveFilters}
+          />
+        ) : null}
+
+        {counts.published === 0 ? (
+          <div className="pt-4">
+            <EmptyState
+              title={`No published listings in ${market.name} yet`}
+              action={
+                market.code !== "ir" ? (
+                  <NextLink href="/ir" className={buttonClass({ size: "sm" })}>
+                    Open Iran
+                  </NextLink>
+                ) : undefined
+              }
+            >
+              Nothing is published in {market.name} yet. The inventory lives in Iran for now.
+            </EmptyState>
+          </div>
+        ) : listings.length === 0 ? (
+          <div className="pt-4">
+            <EmptyState
+              title="No listings match these filters."
+              action={
+                <NextLink href={`/${market.code}/search`} className={buttonClass({ size: "sm" })}>
+                  Clear filters
+                </NextLink>
+              }
+            >
+              Loosen a filter or clear them all to see the full inventory.
+            </EmptyState>
+          </div>
+        ) : (
+          <SearchExplorer listings={listings} pins={pins} marketName={market.name} />
+        )}
+      </main>
+
+      <MarketFooter market={market} counts={counts} />
+    </>
+  );
+};
+
+export default Page;
