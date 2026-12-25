@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { createLocalFileStorage } from "@datum/core";
+import { createEnvFileStorage } from "@datum/core";
 import type { FileStorage } from "@datum/core";
 
 // One FileStorage per server process. The pipeline CLI writes to the same root through
@@ -11,7 +11,7 @@ export const getStorage = (): FileStorage => {
     const secret = process.env["AUTH_SECRET"];
     if (!secret) throw new Error("AUTH_SECRET is missing from the environment");
     const root = process.env["DATUM_STORAGE_DIR"] ?? resolve(process.cwd(), "../../.storage");
-    store.__datumStorage = createLocalFileStorage({ root, secret });
+    store.__datumStorage = createEnvFileStorage({ root, secret });
   }
   return store.__datumStorage;
 };

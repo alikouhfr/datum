@@ -11,6 +11,8 @@ import {
   modelLabelsInputSchema,
   modelSettingsInputSchema,
 } from "@datum/contracts";
+import { createRateLimiter } from "@datum/core";
+import type { RateLimiter } from "@datum/core";
 import { getCore } from "@/shared/lib/core";
 import { getStorage, storagePathFor } from "@/shared/lib/storage";
 import { requireWorkspace } from "../../_lib/workspaceData";
@@ -22,6 +24,14 @@ import {
   zodFieldErrors,
 } from "./formData";
 import type { ListingActionState } from "./listingAction.types";
+
+type UploadLimitStore = typeof globalThis & {
+  __datumUploadLimiters?: { media: RateLimiter; model: RateLimiter };
+};
+const uploadLimiters = ((globalThis as UploadLimitStore).__datumUploadLimiters ??= {
+  media: createRateLimiter({ windowMs: 10 * 60_000, max: 20 }),
+  model: createRateLimiter({ windowMs: 10 * 60_000, max: 5 }),
+});
 
 export const createListingAction = async (
   _previous: ListingActionState,
@@ -183,6 +193,9 @@ export const uploadMediaAction = async (
   formData: FormData,
 ): Promise<ListingActionState> => {
   const { workspace } = await requireWorkspace();
+  if (!uploadLimiters.media.take(workspace.agencyId)) {
+    return actionError("Too many media uploads in a short time. Wait ten minutes and try again.");
+  }
   const ref = fieldText(formData, "ref").toUpperCase();
   const kindRaw = fieldText(formData, "kind");
   const kind = kindRaw === "FLOOR_PLAN" ? "FLOOR_PLAN" : "PHOTO";
@@ -209,6 +222,9 @@ export const uploadModelAction = async (
   formData: FormData,
 ): Promise<ListingActionState> => {
   const { workspace } = await requireWorkspace();
+  if (!uploadLimiters.model.take(workspace.agencyId)) {
+    return actionError("Too many model uploads in a short time. Wait ten minutes and try again.");
+  }
   const ref = fieldText(formData, "ref").toUpperCase();
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {

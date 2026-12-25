@@ -14,6 +14,7 @@ type SessionClaims = {
 // or any Node built-in. src/auth.ts spreads this config and adds the Credentials provider.
 export const authConfig = {
   trustHost: process.env.AUTH_TRUST_HOST === "true",
+  useSecureCookies: process.env.NODE_ENV === "production",
   pages: { signIn: "/login" },
   session: { strategy: "jwt" },
   providers: [],

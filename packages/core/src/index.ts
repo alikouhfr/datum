@@ -1,4 +1,6 @@
 export { createLocalFileStorage, contentTypeForKey } from "./adapters/local-file-storage";
+export { createEnvFileStorage, createS3FileStorage, s3ConfigFromEnv } from "./adapters/s3-file-storage";
+export type { EnvFileStorageOptions, S3FileStorageOptions, S3StorageConfig } from "./adapters/s3-file-storage";
 export type { LocalFileStorageOptions } from "./adapters/local-file-storage";
 export { createInlineJobQueue } from "./adapters/inline-job-queue";
 export type { JobHandlers } from "./adapters/inline-job-queue";

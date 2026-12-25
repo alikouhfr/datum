@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { createCore, createLocalFileStorage } from "@datum/core";
+import { createCore, createEnvFileStorage } from "@datum/core";
 import type { Core } from "@datum/core";
 import { createDb } from "@datum/db";
 import type { Db } from "@datum/db";
@@ -16,7 +16,7 @@ export const getCore = (): Core => {
     if (!secret) throw new Error("AUTH_SECRET is missing from the environment");
     const root = process.env["DATUM_STORAGE_DIR"] ?? resolve(process.cwd(), "../../.storage");
     const db = createDb(databaseUrl);
-    const storage = createLocalFileStorage({ root, secret, basePath: "/api/media" });
+    const storage = createEnvFileStorage({ root, secret, basePath: "/api/media" });
     store.__datumDashboard = { db, core: createCore(db, { storage }) };
   }
   return store.__datumDashboard.core;
