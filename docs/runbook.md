@@ -102,7 +102,7 @@ No SMS provider is contracted yet. Production uses the dev SMS provider, which l
 - Error surfaces: client `app/error.tsx` 500 page and `not-found.tsx`; dashboard `app/error.tsx` and auth-gated not-found pages; `/api/og` returns 404 for unknown refs; signed storage links return 403/404 as JSON/text.
 - Health checks: `curl -I https://datum-client.vercel.app/ir` (expect 200 + security headers), `curl -I https://datum-dashboard-six.vercel.app/login` (expect 200), `curl https://datum-client.vercel.app/robots.txt`, `curl https://datum-client.vercel.app/sitemap.xml`.
 - Database/storage status: Vercel → Storage (resources `datum-db`, `datum-assets`); Prisma Postgres dashboard shows connections/backups; AWS resource dashboard shows bucket metrics.
-- Lighthouse budgets run in GitHub Actions (`.github/workflows/ci.yml`, job `lighthouse`, config `.lighthouserc.json`; reports saved under `docs/lighthouse/`). Local run: `bunx lhci autorun`.
+- Lighthouse budgets run in GitHub Actions (`.github/workflows/ci.yml`, job `lighthouse`, config `.lighthouserc.json`; reports upload as the `lighthouse-reports` artifact). Local runs write under `docs/lighthouse/` (gitignored). Local run: `bunx lhci autorun`.
 
 ## Smoke test record (25 Dec 2026, from this workstation)
 
@@ -115,7 +115,7 @@ No SMS provider is contracted yet. Production uses the dev SMS provider, which l
 | `/api/og?country=ir&ref=D-1042`, `/robots.txt`, `/sitemap.xml` | 200 PNG / 200 robots / 200 sitemap with listing URLs |
 | Dashboard `https://datum-dashboard-six.vercel.app/` | anonymous redirect to `/login?callbackUrl=%2F`; sign-in as `nima@daneshvar.example` reaches Overview and Inventory (11 Daneshvar listings) and Inquiries |
 | Client console errors during smoke | none; dashboard console errors none |
-| Lighthouse (desktop, production): home / search / property | performance 100 / 82 / 90; accessibility 96 / 100 / 100; best-practices 100; SEO 100; LCP 382 ms / 729 ms / 1424 ms; CLS 0 / 0 / 0.02; total bytes 413 KB / 1.4 MB / 1.9 MB |
+| Lighthouse (desktop, production): home / search / property | performance 97 / 96 / 91; accessibility 100 / 100 / 100; best-practices 100; SEO 100; LCP 444 ms / 852 ms / 1379 ms; CLS 0 / 0 / 0.02; total bytes 413 KB / 1.4 MB / 1.9 MB (second run 25 Dec, after the Tag contrast fix) |
 
 Not yet verified from inside Iran (Tehran network): run the same checks from a Tehran connection or remote probe (home, search, property, map tiles, model load) and record the result in `docs/QA.md`. The production URLs are public and use no geo-blocking.
 

@@ -278,4 +278,25 @@ Spec: `docs/specs/phase-7-contact-loop-locales.md`.
 - Persian pass (`fa` copy across client routes, Vazirmatn/RTL audit incl. Persian digits for copy vs Latin refs/coords/model metadata, RTL Playwright snapshots) and Phase 7 close-out once that lands.
 
 
+## Phase 8 — Hardening & deploy (25 Dec 2026)
 
+Spec: `docs/specs/phase-8-hardening-deploy.md`; operations: `docs/runbook.md`.
+
+**Shipped**
+
+- Vercel projects `datum-client` and `datum-dashboard` (Root Directory apps/client, apps/dashboard; build `db:generate` + app build; Node 24.x) connected to GitHub `alikouhfr/datum` main. Live: https://datum-client.vercel.app and https://datum-dashboard-six.vercel.app (note: `datum-dashboard.vercel.app` is an unrelated Framer site, Vercel's assigned production alias is `-six`).
+- Prisma Postgres managed DB (`datum-db`) migrated via `db:deploy` and seeded (14 properties / 5 inquiries / 8 users); model rows reprocessed so keys match S3.
+- Amazon S3 (`datum-assets`, bucket `datum-assets-75be398f405a`) through Vercel OIDC, new core `S3FileStorage` adapter behind the FileStorage port + `scripts/sync-storage.mjs` (45 objects synced), env-driven fallback to local disk.
+- Security headers on both apps, Auth.js secure cookies in production, failure-only login throttle (5/10 min per IP+email) with password/email caps, media/model upload throttles per agency, inquiry limiter already present.
+- Client `Tag` stage tone fixes dark-stage ref tag contrast; client and dashboard 500 error pages; Lighthouse budgets `.lighthouserc.json` wired in GitHub Actions `.github/workflows/ci.yml`; runbook, `.env.example`, README updated; GitHub repo description + topics + full history pushed.
+
+**Verification**
+
+- Local `bun run verify`: 24 successful, 0 failed; unit 124; e2e 40 (client 22, dashboard 18).
+- Production smoke 16/16 (client home/search/property/compare render, poster/GLB from S3 via signed URL, OG PNG, robots, sitemap, dashboard login → overview/inventory/inquiries, zero console errors, headers present).
+- Lighthouse desktop, production: home 97/100/100/100, search 96/100/100/100, property 91/100/100/100 (performance/accessibility/best-practices/SEO); LCP 444/852/1379 ms; CLS 0/0/0.02; all budgets pass.
+
+**Deferred (recorded in runbook gaps)**
+
+- Tehran-network smoke probe (must be run from Iran/user side; production URLs are public, no geo-block).
+- Persian/RTL copy pass + both-locale Playwright run (Phase 7 remainder); real SMS provider (OTP codes only go to serverless `/tmp` log); dashboard model upload cannot spawn Chromium/Bun on Vercel (workstation pipeline + sync-storage workaround); shared rate-limit store; custom domains; demo credentials live on public dashboard.

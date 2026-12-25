@@ -40,3 +40,7 @@ test-results/
 .vercel/
 *.log
 next-env.d.ts
+
+# local Lighthouse reports
+.lighthouseci/
+docs/lighthouse/
