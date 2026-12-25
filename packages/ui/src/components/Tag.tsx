@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from "react";
 import { cn } from "../lib/cn";
 
-export type TagTone = "neutral" | "ok" | "warn" | "danger" | "accent" | "muted";
+export type TagTone = "neutral" | "ok" | "warn" | "danger" | "accent" | "muted" | "stage";
 
 export type TagProps = PropsWithChildren<{
   tone?: TagTone;
@@ -17,6 +17,7 @@ const tones: Record<TagTone, string> = {
   danger: "border-danger/30 bg-danger/10 text-danger",
   accent: "border-accent-text/30 bg-accent-text/10 text-accent-text",
   muted: "border-ink-3/30 bg-ink-3/10 text-ink-3",
+  stage: "border-stage-accent/40 bg-stage-accent/10 text-stage-accent",
 };
 
 export const Tag = ({ children, tone = "neutral", plain = false, solid = false, className }: TagProps) => (

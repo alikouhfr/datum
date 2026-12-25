@@ -8,14 +8,25 @@ export type RateLimiterOptions = {
 // deployment); the Phase 8 edge layer replaces it with a shared store.
 export type RateLimiter = {
   take: (key: string) => boolean;
+  blocked: (key: string) => boolean;
+  reset: (key: string) => void;
 };
 
 export const createRateLimiter = ({ windowMs, max, now = Date.now }: RateLimiterOptions): RateLimiter => {
   const hits = new Map<string, number[]>();
+  const recentFor = (key: string, stamp: number): number[] =>
+    (hits.get(key) ?? []).filter((at) => stamp - at < windowMs);
+
   return {
+    blocked: (key) => recentFor(key, now()).length >= max,
+
+    reset: (key) => {
+      hits.delete(key);
+    },
+
     take: (key) => {
       const stamp = now();
-      const recent = (hits.get(key) ?? []).filter((at) => stamp - at < windowMs);
+      const recent = recentFor(key, stamp);
       if (recent.length >= max) {
         hits.set(key, recent);
         return false;

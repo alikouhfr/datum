@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: datum
+          POSTGRES_PASSWORD: datum
+          POSTGRES_DB: datum
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U datum -d datum"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://datum:datum@localhost:5432/datum
+      AUTH_SECRET: ci-only-secret-not-used-in-production
+      AUTH_TRUST_HOST: "true"
+      BACKEND_MODE: prisma
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - run: printf 'DATABASE_URL=%s\nAUTH_SECRET=%s\nAUTH_TRUST_HOST=true\nBACKEND_MODE=prisma\n' "$DATABASE_URL" "$AUTH_SECRET" > .env
+      - run: bun run db:generate
+      - run: bun run db:deploy
+      - run: bun run db:seed
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run test
+      - run: bun run build
+
+  lighthouse:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.0
+      - run: bun add -d @lhci/cli@0.18.0
+      - run: bunx lhci autorun
+        env:
+          LHCI_BUILD_CONTEXT__CURRENT_BRANCH: main
+          LHCI_BUILD_CONTEXT__COMMIT_TIME: "2026-12-25T00:00:00.000Z"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: docs/lighthouse

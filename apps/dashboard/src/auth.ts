@@ -30,9 +30,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const password = rawPassword.slice(0, 200);
         const forwarded = request?.headers?.get("x-forwarded-for") ?? request?.headers?.get("x-real-ip") ?? "local";
         const ip = forwarded.split(",")[0]?.trim() || "local";
-        if (!loginLimiter.take(`${ip}:${email.toLowerCase()}`)) return null;
+        const limitKey = `${ip}:${email.toLowerCase()}`;
+        if (loginLimiter.blocked(limitKey)) return null;
         const user = await getCore().account.verifyCredentials(email, password);
-        if (!user) return null;
+        if (!user) {
+          loginLimiter.take(limitKey);
+          return null;
+        }
+        loginLimiter.reset(limitKey);
         return {
           id: user.id,
           name: user.name,

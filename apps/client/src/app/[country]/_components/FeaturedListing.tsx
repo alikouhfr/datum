@@ -19,7 +19,7 @@ export const FeaturedListing = ({ market, card, summary }: FeaturedListingProps)
         <div className="flex aspect-[16/10] flex-col justify-between rounded-field border border-ink bg-stage p-5 text-stage-text">
           <div className="flex items-start justify-between gap-4">
             <p className="label m-0 text-stage-muted">Stage placeholder</p>
-            <Tag tone="accent">{card.ref}</Tag>
+            <Tag tone="stage">{card.ref}</Tag>
           </div>
           <div>
             <p className="data-xl m-0">{card.modelLevelsCount ?? "—"} levels</p>
