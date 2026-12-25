@@ -5,6 +5,29 @@ test("per-route metadata, Open Graph cards, sitemap, robots and the 404/account 
   await expect(page).toHaveTitle("Property in Iran · Datum");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /published listings in Iran/);
 
+  // App icon set + web manifest
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute("href", "/icon.svg");
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");
+  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", "Datum");
+  const manifest = (await (await request.get("/manifest.webmanifest")).json()) as {
+    name: string;
+    theme_color: string;
+    background_color: string;
+    icons: Array<{ src: string; purpose?: string; sizes?: string }>;
+  };
+  expect(manifest.name).toBe("Datum — measured property");
+  expect(manifest.theme_color).toBe("#DE5120");
+  expect(manifest.icons.map((icon) => icon.src)).toEqual(["/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"]);
+  expect(manifest.icons.some((icon) => icon.purpose === "maskable")).toBe(true);
+  const ico = await request.get("/favicon.ico");
+  expect(ico.status()).toBe(200);
+  expect(ico.headers()["content-type"]).toContain("image/x-icon");
+  const appleIcon = await request.get("/apple-touch-icon.png");
+  expect(appleIcon.status()).toBe(200);
+  expect(appleIcon.headers()["content-type"]).toContain("image/png");
+  expect((await appleIcon.body()).byteLength).toBeGreaterThan(500);
+
   await page.goto("/ir/search?deal=SALE");
   await expect(page).toHaveTitle("Search property in Iran · Datum");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/ir\/search$/);
